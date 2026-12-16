@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+
+@import "tailwindcss";
+
+@theme {
+  --color-accent: #9D8CFF;
+  --color-rating: #F5C518;
+  --color-dark-primary: #CAC1ED;
+  --color-dark-on-primary: #423B60;
+  --color-dark-primary-container: #544D73;
+  --color-dark-on-primary-container: #E7DFFF;
+  --color-dark-secondary: #C9C3DC;
+  --color-dark-on-secondary: #413E52;
+  --color-dark-secondary-container: #3D394D;
+  --color-dark-on-secondary-container: #C2BCD5;
+  --color-dark-tertiary: #FFD2F5;
+  --color-dark-on-tertiary: #694464;
+  --color-dark-tertiary-container: #F3C3EA;
+  --color-dark-on-tertiary-container: #5F3B5B;
+  --color-dark-error: #F97386;
+  --color-dark-on-error: #490013;
+  --color-dark-error-container: #871C34;
+  --color-dark-on-error-container: #FF97A3;
+  --color-dark-background: #0E0E13;
+  --color-dark-on-background: #E6E4F1;
+  --color-dark-surface: #0E0E13;
+  --color-dark-surface-dim: #0E0E13;
+  --color-dark-surface-bright: #2B2B35;
+  --color-dark-surface-container-lowest: #000000;
+  --color-dark-surface-container-low: #131319;
+  --color-dark-surface-container: #191920;
+  --color-dark-surface-container-high: #1F1F27;
+  --color-dark-surface-container-highest: #25252F;
+  --color-dark-on-surface: #E6E4F1;
+  --color-dark-surface-variant: #25252F;
+  --color-dark-on-surface-variant: #ABAAB6;
+  --color-dark-outline: #757480;
+  --color-dark-outline-variant: #474752;
+  --color-dark-inverse-surface: #FBF8FF;
+  --color-dark-inverse-on-surface: #55545A;
+  --color-dark-inverse-primary: #615A80;
+  --color-dark-shadow: #000000;
+  --color-dark-scrim: #000000;
+}
