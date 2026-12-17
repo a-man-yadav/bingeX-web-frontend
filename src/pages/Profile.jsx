@@ -8,6 +8,7 @@ import ProfileBanner from '../components/ProfileBanner';
 import Stats from '../components/Stats';
 import WatchedRow from '../components/WatchedRow';
 import EditProfileModal from '../components/EditProfileModal';
+import ContinueWatchingRow from '../components/ContinueWatchingRow';
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -96,6 +97,8 @@ const Profile = () => {
       />
 
       <Stats stats={profileData?.stats} loading={loading} />
+
+      <ContinueWatchingRow onMarked={() => setReloadTick((t) => t + 1)} />
 
       <WatchedRow
         title="Recently Watched Movies"

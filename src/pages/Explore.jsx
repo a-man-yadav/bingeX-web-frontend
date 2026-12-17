@@ -4,6 +4,15 @@ import api from '../utils/api';
 import ExploreBanner from '../components/ExploreBanner';
 import MediaRow from '../components/MediaRow';
 import Card from '../components/Card';
+import PlaylistCard from '../components/PlaylistCard';
+import ContinueWatchingRow from '../components/ContinueWatchingRow';
+
+const SEARCH_TABS = [
+  { id: 'all', label: 'All' },
+  { id: 'movie', label: 'Movies' },
+  { id: 'tv', label: 'Series' },
+  { id: 'playlist', label: 'Playlists' },
+];
 
 const GENRE_ROWS = [
   { title: 'Top in Action', params: { mediaType: 'movie', genre: 28, minRating: 7.5 } },
@@ -17,7 +26,7 @@ const GENRE_ROWS = [
 
 const Explore = () => {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [spotlight, setSpotlight] = useState([]);
   const [spotlightLoading, setSpotlightLoading] = useState(true);
@@ -26,10 +35,12 @@ const Explore = () => {
 
   const [results, setResults] = useState([]);
   const [people, setPeople] = useState([]);
+  const [playlistResults, setPlaylistResults] = useState([]);
   const [resultsLoading, setResultsLoading] = useState(false);
   const [resultsError, setResultsError] = useState('');
 
   const searchQuery = searchParams.get('q') || '';
+  const searchType = searchParams.get('type') || 'all';
   const filterMediaType = searchParams.get('mediaType') || 'all';
   const filterGenre = searchParams.get('genre') || '';
   const filterYear = searchParams.get('year') || '';
@@ -80,13 +91,32 @@ const Explore = () => {
       setResultsLoading(true);
       try {
         if (searchQuery) {
-          const { data } = await api.get('/tmdb/search', {
-            params: { query: searchQuery, page: 1 },
-          });
-          if (active) {
-            setResults(data.results || []);
-            setPeople(data.people || []);
+          const [mediaOutcome, playlistOutcome] = await Promise.allSettled([
+            api.get('/tmdb/search', {
+              params: { query: searchQuery, page: 1, pages: 3 },
+            }),
+            api.get('/playlists/search', {
+              params: { query: searchQuery, page: 1, limit: 24 },
+            }),
+          ]);
+          if (!active) return;
+
+          if (mediaOutcome.status === 'fulfilled') {
+            setResults(mediaOutcome.value.data.results || []);
+            setPeople(mediaOutcome.value.data.people || []);
             setResultsError('');
+          } else {
+            setResults([]);
+            setPeople([]);
+            setResultsError(
+              mediaOutcome.reason?.response?.data?.message || 'Unable to load search results.'
+            );
+          }
+
+          if (playlistOutcome.status === 'fulfilled') {
+            setPlaylistResults(playlistOutcome.value.data.results || []);
+          } else {
+            setPlaylistResults([]);
           }
         } else {
           const { data } = await api.get('/tmdb/discover', {
@@ -102,6 +132,7 @@ const Explore = () => {
           if (active) {
             setResults(data.results || []);
             setPeople([]);
+            setPlaylistResults([]);
             setResultsError('');
           }
         }
@@ -133,6 +164,22 @@ const Explore = () => {
     setReloadKey((k) => k + 1);
   };
 
+  const handleSearchTabChange = (nextType) => {
+    const next = new URLSearchParams(searchParams);
+    if (nextType === 'all') next.delete('type');
+    else next.set('type', nextType);
+    setSearchParams(next);
+  };
+
+  const movieCount = results.filter((item) => item.mediaType === 'movie').length;
+  const seriesCount = results.filter((item) => item.mediaType === 'tv').length;
+  const visibleMediaResults =
+    searchType === 'movie'
+      ? results.filter((item) => item.mediaType === 'movie')
+      : searchType === 'tv'
+        ? results.filter((item) => item.mediaType === 'tv')
+        : results;
+
   return (
     <main className="mx-auto max-w-7xl px-4 sm:px-6 py-6 sm:py-8 space-y-10">
       {isFilteringOrSearching ? (
@@ -141,40 +188,88 @@ const Explore = () => {
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-dark-on-surface">
               {searchQuery ? `Results for "${searchQuery}"` : 'Filtered Results'}
             </h1>
-            <button
-              type="button"
-              onClick={() => navigate('/')}
-              className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs sm:text-sm font-medium glass-control text-dark-on-surface hover:border-accent/60 transition-all"
-            >
-              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                close
-              </span>
-              Clear
-            </button>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              {searchQuery && (
+                <div className="glass-panel inline-flex items-center rounded-full p-1 gap-0.5">
+                  {SEARCH_TABS.map((tab) => {
+                    const isActive = searchType === tab.id;
+                    const count =
+                      tab.id === 'all'
+                        ? results.length
+                        : tab.id === 'movie'
+                          ? movieCount
+                          : tab.id === 'tv'
+                            ? seriesCount
+                            : playlistResults.length;
+
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => handleSearchTabChange(tab.id)}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold transition ${
+                          isActive
+                            ? 'bg-accent text-[#17122b] shadow-sm'
+                            : 'text-dark-on-surface-variant hover:text-dark-on-surface'
+                        }`}
+                      >
+                        <span>{tab.label}</span>
+                        {!resultsLoading && (
+                          <span
+                            className={`text-[10px] font-mono ${
+                              isActive ? 'text-[#17122b]/80' : 'text-dark-on-surface-variant/75'
+                            }`}
+                          >
+                            {count}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => navigate('/')}
+                className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs sm:text-sm font-medium glass-control text-dark-on-surface hover:border-accent/60 transition-all"
+              >
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                  close
+                </span>
+                Clear
+              </button>
+            </div>
           </div>
 
-          {people.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {people.slice(0, 6).map((person) => (
-                <Link
-                  key={person.id}
-                  to={`/person/${person.id}`}
-                  className="inline-flex items-center gap-2 rounded-full bg-dark-surface-container border border-dark-outline-variant/40 pr-3.5 pl-1.5 py-1 text-xs font-medium text-dark-on-surface hover:border-accent/60 transition-colors"
-                >
-                  {person.profile ? (
-                    <img
-                      src={person.profile}
-                      alt={person.name}
-                      className="w-6 h-6 rounded-full object-cover"
-                    />
-                  ) : (
-                    <span className="w-6 h-6 rounded-full bg-dark-surface-container-high flex items-center justify-center">
-                      <span className="material-symbols-outlined text-[14px]">person</span>
-                    </span>
-                  )}
-                  <span>{person.name}</span>
-                </Link>
-              ))}
+          {searchType !== 'playlist' && people.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-dark-on-surface-variant">
+                People
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {people.slice(0, 6).map((person) => (
+                  <Link
+                    key={person.id}
+                    to={`/person/${person.id}`}
+                    className="inline-flex items-center gap-2 rounded-full bg-dark-surface-container border border-dark-outline-variant/40 pr-3.5 pl-1.5 py-1 text-xs font-medium text-dark-on-surface hover:border-accent/60 transition-colors"
+                  >
+                    {person.profile ? (
+                      <img
+                        src={person.profile}
+                        alt={person.name}
+                        className="w-6 h-6 rounded-full object-cover"
+                      />
+                    ) : (
+                      <span className="w-6 h-6 rounded-full bg-dark-surface-container-high flex items-center justify-center">
+                        <span className="material-symbols-outlined text-[14px]">person</span>
+                      </span>
+                    )}
+                    <span>{person.name}</span>
+                  </Link>
+                ))}
+              </div>
             </div>
           )}
 
@@ -187,17 +282,37 @@ const Explore = () => {
                 />
               ))}
             </div>
+          ) : searchType === 'playlist' ? (
+            playlistResults.length === 0 ? (
+              <div className="rounded-2xl bg-dark-surface-container border border-dark-outline-variant/40 p-8 text-center text-sm text-dark-on-surface-variant">
+                No matching public playlists found for &ldquo;{searchQuery}&rdquo;.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {playlistResults.map((playlist) => (
+                  <PlaylistCard
+                    key={playlist.id}
+                    playlist={playlist}
+                    onTagClick={(tag) => navigate(`/playlists?tag=${encodeURIComponent(tag)}`)}
+                  />
+                ))}
+              </div>
+            )
           ) : resultsError ? (
             <div className="rounded-2xl bg-dark-surface-container border border-dark-outline-variant/40 p-6 text-sm text-dark-on-surface-variant">
               {resultsError}
             </div>
-          ) : results.length === 0 ? (
+          ) : visibleMediaResults.length === 0 ? (
             <div className="rounded-2xl bg-dark-surface-container border border-dark-outline-variant/40 p-8 text-center text-sm text-dark-on-surface-variant">
-              No matching titles found.
+              {searchType === 'movie'
+                ? 'No matching movies found.'
+                : searchType === 'tv'
+                  ? 'No matching series found.'
+                  : 'No matching titles found.'}
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
-              {results.map((item) => (
+              {visibleMediaResults.map((item) => (
                 <Card key={`${item.mediaType}:${item.id}`} item={item} />
               ))}
             </div>
@@ -211,6 +326,8 @@ const Explore = () => {
             error={spotlightError}
             onRetry={handleRetrySpotlight}
           />
+
+          <ContinueWatchingRow />
 
           <MediaRow
             title="Trending Now"

@@ -1,15 +1,11 @@
 import { BadgeCheck, Calendar, LogOut, Pencil } from 'lucide-react';
+import UserAvatar from './UserAvatar';
 
 const formatMemberSince = (dateValue) => {
   if (!dateValue) return null;
   const parsed = new Date(dateValue);
   if (Number.isNaN(parsed.getTime())) return null;
   return new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(parsed);
-};
-
-const getInitials = (name) => {
-  if (!name) return 'BX';
-  return name.trim().slice(0, 2).toUpperCase();
 };
 
 const ProfileBanner = ({ user, loading = false, onEdit, onLogout, loggingOut = false }) => {
@@ -53,19 +49,13 @@ const ProfileBanner = ({ user, loading = false, onEdit, onLogout, loggingOut = f
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           {/* Avatar + Name */}
           <div className="flex flex-col sm:flex-row sm:items-end gap-4 -mt-12 sm:-mt-14">
-            <div className="relative h-24 w-24 sm:h-28 sm:w-28 shrink-0 overflow-hidden rounded-full border-4 border-dark-surface-container bg-dark-surface-container-high shadow-xl">
-              {avatarUrl ? (
-                <img
-                  src={avatarUrl}
-                  alt={user.username}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#9D8CFF] to-[#5E4CD1] text-2xl sm:text-3xl font-bold text-white">
-                  {getInitials(user.username)}
-                </div>
-              )}
-            </div>
+            <UserAvatar
+              src={avatarUrl}
+              name={user.username}
+              className="relative h-24 w-24 sm:h-28 sm:w-28 shrink-0 border-4 border-dark-surface-container shadow-xl"
+              textClassName="text-2xl sm:text-3xl"
+              iconClassName="h-10 w-10"
+            />
 
             <div className="space-y-1 sm:pb-1">
               <div className="flex flex-wrap items-center gap-2">

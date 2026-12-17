@@ -3,12 +3,14 @@ import { Link } from 'react-router-dom';
 import api from '../utils/api';
 import Card from './Card';
 
-const TopRatedListPage = ({ mediaType = 'movie', title = 'Top 250' }) => {
+const PER_PAGE = 42;
+
+const TopRatedListPageInner = ({ mediaType, title }) => {
   const [page, setPage] = useState(1);
-  const [items, setItems] = useState([]);
-  const [totalPages, setTotalPages] = useState(13);
+  const [allItems, setAllItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -16,11 +18,10 @@ const TopRatedListPage = ({ mediaType = 'movie', title = 'Top 250' }) => {
     (async () => {
       try {
         const { data } = await api.get('/tmdb/top-rated', {
-          params: { mediaType, page },
+          params: { mediaType, all: true },
         });
         if (active) {
-          setItems(data.results || []);
-          setTotalPages(data.totalPages || 13);
+          setAllItems(data.results || []);
           setError('');
         }
       } catch (err) {
@@ -35,10 +36,14 @@ const TopRatedListPage = ({ mediaType = 'movie', title = 'Top 250' }) => {
     return () => {
       active = false;
     };
-  }, [mediaType, page]);
+  }, [mediaType, reloadTick]);
 
-  const changePage = (nextPage) => {
-    setLoading(true);
+  const totalPages = Math.max(1, Math.ceil(allItems.length / PER_PAGE));
+  const safePage = Math.min(page, totalPages);
+  const visibleItems = allItems.slice((safePage - 1) * PER_PAGE, safePage * PER_PAGE);
+
+  const handlePageChange = (nextPage) => {
+    if (nextPage === safePage) return;
     setPage(nextPage);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -61,14 +66,17 @@ const TopRatedListPage = ({ mediaType = 'movie', title = 'Top 250' }) => {
           </h1>
         </div>
 
-        <span className="text-xs sm:text-sm font-mono text-dark-on-surface-variant">
-          Page {page} of {totalPages}
-        </span>
+        {!loading && allItems.length > 0 && (
+          <span className="text-xs sm:text-sm font-mono text-dark-on-surface-variant">
+            {(safePage - 1) * PER_PAGE + 1}–{Math.min(safePage * PER_PAGE, allItems.length)} of{' '}
+            {allItems.length}
+          </span>
+        )}
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
-          {Array.from({ length: 10 }).map((_, idx) => (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5">
+          {Array.from({ length: 18 }).map((_, idx) => (
             <div
               key={idx}
               className="aspect-[2/3] rounded-2xl bg-dark-surface-container border border-dark-outline-variant/25 animate-pulse"
@@ -76,49 +84,56 @@ const TopRatedListPage = ({ mediaType = 'movie', title = 'Top 250' }) => {
           ))}
         </div>
       ) : error ? (
-        <div className="rounded-2xl bg-dark-surface-container border border-dark-outline-variant/40 p-6 text-sm text-dark-on-surface-variant">
-          {error}
+        <div className="glass-panel flex items-center justify-between gap-4 rounded-2xl p-6 text-sm text-dark-on-surface-variant">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => {
+              setLoading(true);
+              setReloadTick((t) => t + 1);
+            }}
+            className="rounded-full bg-accent px-4 py-1.5 text-xs font-semibold text-[#17122b]"
+          >
+            Retry
+          </button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
-          {items.map((item) => (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5">
+          {visibleItems.map((item) => (
             <Card key={`${item.mediaType}:${item.id}`} item={item} />
           ))}
         </div>
       )}
 
-      {/* Pagination */}
-      <div className="flex items-center justify-center gap-3 pt-4">
-        <button
-          type="button"
-          disabled={page <= 1 || loading}
-          onClick={() => changePage(page - 1)}
-          className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium glass-control text-dark-on-surface disabled:opacity-40 hover:border-accent/60 transition-all"
-        >
-          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-            chevron_left
-          </span>
-          Prev
-        </button>
-
-        <span className="px-3 py-1.5 rounded-full bg-dark-surface-container border border-dark-outline-variant/40 text-xs font-mono text-dark-on-surface">
-          {page} / {totalPages}
-        </span>
-
-        <button
-          type="button"
-          disabled={page >= totalPages || loading}
-          onClick={() => changePage(page + 1)}
-          className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium glass-control text-dark-on-surface disabled:opacity-40 hover:border-accent/60 transition-all"
-        >
-          Next
-          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-            chevron_right
-          </span>
-        </button>
-      </div>
+      {/* Circular Page Numbers (1–6) */}
+      {!loading && totalPages > 1 && (
+        <nav aria-label="Pagination" className="flex flex-wrap items-center justify-center gap-2.5 pt-4">
+          {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((pageNum) => {
+            const isActive = pageNum === safePage;
+            return (
+              <button
+                key={pageNum}
+                type="button"
+                aria-current={isActive ? 'page' : undefined}
+                onClick={() => handlePageChange(pageNum)}
+                className={`inline-flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold font-mono transition active:scale-90 ${
+                  isActive
+                    ? 'bg-accent text-[#17122b] shadow-md shadow-accent/25'
+                    : 'glass-control text-dark-on-surface hover:border-accent/60'
+                }`}
+              >
+                {pageNum}
+              </button>
+            );
+          })}
+        </nav>
+      )}
     </main>
   );
 };
+
+const TopRatedListPage = ({ mediaType = 'movie', title = 'Top 250' }) => (
+  <TopRatedListPageInner key={mediaType} mediaType={mediaType} title={title} />
+);
 
 export default TopRatedListPage;

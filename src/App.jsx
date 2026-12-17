@@ -7,6 +7,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Explore from './pages/Explore';
 import Watchlist from './pages/Watchlist';
 import YourLists from './pages/YourLists';
+import PlaylistDetail from './pages/PlaylistDetail';
 import Profile from './pages/Profile';
 import AllWatchedMovies from './pages/AllWatchedMovies';
 import AllWatchedSeries from './pages/AllWatchedSeries';
@@ -41,6 +42,7 @@ const App = () => {
           }
         />
         <Route path="/playlists" element={<YourLists />} />
+        <Route path="/playlists/:id" element={<PlaylistDetail />} />
         <Route
           path="/profile"
           element={

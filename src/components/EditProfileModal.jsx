@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Camera, ImagePlus, Loader2, X } from 'lucide-react';
 import api from '../utils/api';
 import { useToast } from '../context/useToast';
+import UserAvatar from './UserAvatar';
 
 const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_SIZE_BYTES = 5 * 1024 * 1024;
@@ -166,18 +167,14 @@ const EditProfileModal = ({ user, onClose, onSaved }) => {
 
           {/* Avatar Picker */}
           <div className="flex items-center gap-4">
-            <label className="group relative h-20 w-20 shrink-0 cursor-pointer overflow-hidden rounded-full border-2 border-dark-outline-variant/60 bg-dark-surface-container-high">
-              {avatarPreview ? (
-                <img
-                  src={avatarPreview}
-                  alt="Avatar preview"
-                  className="h-full w-full object-cover transition group-hover:opacity-75"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#9D8CFF] to-[#5E4CD1] text-lg font-bold text-white">
-                  {(username || 'BX').slice(0, 2).toUpperCase()}
-                </div>
-              )}
+            <label className="group relative h-20 w-20 shrink-0 cursor-pointer overflow-hidden rounded-full border-2 border-dark-outline-variant/60">
+              <UserAvatar
+                src={avatarPreview}
+                name={username || 'BX'}
+                className="h-full w-full"
+                textClassName="text-lg"
+                iconClassName="h-7 w-7"
+              />
               <div className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition group-hover:opacity-100">
                 <Camera className="h-5 w-5 text-white" />
               </div>
