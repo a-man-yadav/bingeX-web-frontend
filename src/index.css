@@ -45,9 +45,9 @@
   --glass-bg-top: rgba(255, 255, 255, 0.02);
   --glass-bg-mid: rgba(255, 255, 255, 0.06);
   --glass-bg-bottom: rgba(255, 255, 255, 0.14);
-  --glass-header-top: rgba(14, 14, 19, 0.75);
-  --glass-header-mid: rgba(20, 20, 28, 0.62);
-  --glass-header-bottom: rgba(255, 255, 255, 0.03);
+  --glass-header-top: rgba(14, 14, 19, 0.78);
+  --glass-header-mid: rgba(20, 20, 28, 0.65);
+  --glass-header-bottom: rgba(20, 20, 28, 0.45);
   --glass-header-border: rgba(255, 255, 255, 0.09);
   --glass-header-edge: rgba(255, 255, 255, 0.08);
   --glass-dock-top: rgba(255, 255, 255, 0.14);

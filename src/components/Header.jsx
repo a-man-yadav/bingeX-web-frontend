@@ -191,8 +191,12 @@ const Header = () => {
   const isWaitingForQuery = suggestLoading || suggestions.query !== trimmedQuery;
 
   return (
-    <header className="sticky top-0 z-40 glass-header">
-      <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-3 sm:gap-6 px-4 sm:px-6">
+    <header className="sticky top-0 z-40">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 glass-header"
+      />
+      <div className="relative mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-3 sm:gap-6 px-4 sm:px-6">
         {/* Brand Logo */}
         <Link
           to="/"
