@@ -7,9 +7,11 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
+  ExternalLink,
   Film,
   ListPlus,
   Loader2,
+  MonitorPlay,
   Play,
   Star,
   Tv,
@@ -342,6 +344,55 @@ const MediaDetailInner = ({ mediaType, id }) => {
               </p>
             </div>
 
+            {/* External Critic & Audience Ratings (IMDb / Rotten Tomatoes) */}
+            {(details.externalRatings?.imdbRating || details.externalRatings?.rottenTomatoes) && (
+              <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
+                {details.externalRatings?.imdbRating && (
+                  <a
+                    href={
+                      details.externalRatings.imdbUrl ||
+                      `https://www.imdb.com/title/${details.externalRatings.imdbId}/`
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#f5c518]/15 border border-[#f5c518]/35 text-xs font-bold text-[#f5c518] hover:bg-[#f5c518]/25 transition-colors"
+                    title="View on IMDb"
+                  >
+                    <span className="px-1.5 py-0.5 rounded bg-[#f5c518] text-black text-[10px] font-black tracking-tight leading-none">
+                      IMDb
+                    </span>
+                    <span className="text-dark-on-surface font-semibold">
+                      {details.externalRatings.imdbRating}
+                      <span className="text-dark-on-surface-variant font-normal">/10</span>
+                    </span>
+                    {details.externalRatings.imdbVotes && (
+                      <span className="text-[11px] font-normal text-dark-on-surface-variant">
+                        ({details.externalRatings.imdbVotes})
+                      </span>
+                    )}
+                    <ExternalLink className="h-3 w-3 opacity-75" />
+                  </a>
+                )}
+
+                {details.externalRatings?.rottenTomatoes && (
+                  <div
+                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-red-500/12 border border-red-500/30 text-xs font-semibold text-dark-on-surface"
+                    title="Rotten Tomatoes Tomatometer"
+                  >
+                    <span className="text-sm leading-none" aria-hidden="true">
+                      🍅
+                    </span>
+                    <span className="text-red-300 font-bold">
+                      {details.externalRatings.rottenTomatoes}
+                    </span>
+                    <span className="text-[11px] text-dark-on-surface-variant font-normal">
+                      Rotten Tomatoes
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Action Buttons */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
@@ -438,6 +489,86 @@ const MediaDetailInner = ({ mediaType, id }) => {
             <p className="text-sm font-bold text-dark-on-surface">{formattedRuntime}</p>
           </div>
         )}
+
+        {/* Where to Watch */}
+        {(() => {
+          const wp = details.watchProviders;
+          const streamList = wp?.stream || [];
+          const rentBuyList = [...(wp?.rent || []), ...(wp?.buy || [])];
+          const uniqueRentBuy = rentBuyList.filter(
+            (p, idx, arr) =>
+              !streamList.some((s) => s.id === p.id) &&
+              arr.findIndex((x) => x.id === p.id) === idx
+          );
+          const displayProviders =
+            streamList.length > 0 ? streamList.slice(0, 6) : uniqueRentBuy.slice(0, 6);
+          const modeLabel =
+            streamList.length > 0
+              ? 'Stream'
+              : uniqueRentBuy.length > 0
+                ? 'Rent / Buy'
+                : null;
+
+          return (
+            <div className="glass-panel rounded-2xl p-4 space-y-2 col-span-2 sm:col-span-2">
+              <div className="flex items-center justify-between gap-2">
+                <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-dark-on-surface-variant">
+                  <MonitorPlay className="h-3.5 w-3.5 text-accent" />
+                  Where to Watch
+                  {wp?.region && (
+                    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-dark-surface-container-high text-dark-on-surface-variant">
+                      {wp.region}
+                    </span>
+                  )}
+                </p>
+                {wp?.link && (
+                  <a
+                    href={wp.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-accent hover:underline"
+                  >
+                    JustWatch
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
+              </div>
+
+              {displayProviders.length > 0 ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  {modeLabel && (
+                    <span className="text-[11px] font-medium text-dark-on-surface-variant mr-0.5">
+                      {modeLabel}:
+                    </span>
+                  )}
+                  {displayProviders.map((provider) => (
+                    <div
+                      key={provider.id}
+                      title={provider.name}
+                      className="inline-flex items-center gap-1.5 pr-2 rounded-lg bg-dark-surface-container-high/80 border border-dark-outline-variant/40 overflow-hidden"
+                    >
+                      {provider.logo ? (
+                        <img
+                          src={provider.logo}
+                          alt={provider.name}
+                          className="h-7 w-7 object-cover"
+                          loading="lazy"
+                        />
+                      ) : null}
+                      <span className="text-xs font-medium text-dark-on-surface max-w-[110px] truncate pl-1.5">
+                        {provider.name}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-dark-on-surface-variant">
+                  Not currently listed for streaming in {wp?.region || 'your region'}.
+                </p>
+              )}
+            </div>
+          );
+        })()}
 
         {mediaType === 'tv' && (
           <>

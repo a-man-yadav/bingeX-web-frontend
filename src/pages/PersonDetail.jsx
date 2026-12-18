@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Calendar, MapPin, User } from 'lucide-react';
+import { ArrowLeft, Calendar, ExternalLink, MapPin, User } from 'lucide-react';
 import api from '../utils/api';
 import Card from '../components/Card';
 
@@ -180,6 +180,42 @@ const PersonDetailInner = ({ id }) => {
               </span>
             )}
           </div>
+
+          {(person.wikipediaUrl || person.imdbUrl) && (
+            <div className="flex flex-wrap items-center gap-2.5">
+              {person.wikipediaUrl && (
+                <a
+                  href={person.wikipediaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl border border-dark-outline-variant/50 bg-dark-surface-container-high/80 px-3 py-1.5 text-xs font-semibold text-dark-on-surface transition hover:border-accent/60 hover:text-accent"
+                  title="Read Wikipedia article"
+                >
+                  <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-white text-[11px] font-serif font-bold text-black leading-none">
+                    W
+                  </span>
+                  <span>Wikipedia</span>
+                  <ExternalLink className="h-3 w-3 opacity-75" />
+                </a>
+              )}
+
+              {person.imdbUrl && (
+                <a
+                  href={person.imdbUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#f5c518]/35 bg-[#f5c518]/15 px-3 py-1.5 text-xs font-semibold text-[#f5c518] transition hover:bg-[#f5c518]/25"
+                  title="View on IMDb"
+                >
+                  <span className="rounded bg-[#f5c518] px-1.5 py-0.5 text-[10px] font-black tracking-tight text-black leading-none">
+                    IMDb
+                  </span>
+                  <span>Profile</span>
+                  <ExternalLink className="h-3 w-3 opacity-75" />
+                </a>
+              )}
+            </div>
+          )}
 
           <div className="space-y-1.5">
             <p className="text-sm leading-relaxed text-dark-on-surface-variant whitespace-pre-line">
