@@ -4,7 +4,7 @@ A modern, glassmorphic movie & TV series discovery, watch-tracking, and playlist
 
 ## Live Deployment
 
-- **Live App:** `[Add your deployment link here]`
+- **Live App:** https://binge-x-eosin.vercel.app
 
 ---
 
