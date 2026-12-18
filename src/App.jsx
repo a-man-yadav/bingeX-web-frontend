@@ -67,7 +67,14 @@ const App = () => {
             </ProtectedRoute>
           }
         />
-        <Route path="/for-you" element={<GetSuggestions />} />
+        <Route
+          path="/for-you"
+          element={
+            <ProtectedRoute>
+              <GetSuggestions />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/top-movies" element={<TopMovies />} />
         <Route path="/top-series" element={<TopSeries />} />
         <Route path="/movie/:id" element={<MediaDetail mediaType="movie" />} />

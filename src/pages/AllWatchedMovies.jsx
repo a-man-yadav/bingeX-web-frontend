@@ -8,4 +8,4 @@ const AllWatchedMovies = () => (
   />
 );
 
-export default AllWatchedMovies;
+export default AllWatchedMovies; 
