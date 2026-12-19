@@ -54,8 +54,14 @@ const formatDate = (isoDate) => {
 
 const MediaDetailInner = ({ mediaType, id }) => {
   const navigate = useNavigate();
-  const { user, isInWatchlist, isTogglingWatchlist, toggleWatchlist, refreshWatchlistKeys } =
-    useAuth();
+  const {
+    user,
+    isInWatchlist,
+    isTogglingWatchlist,
+    toggleWatchlist,
+    addWatchlistItem,
+    refreshWatchlistKeys,
+  } = useAuth();
   const { showToast, showLoginPrompt } = useToast();
 
   const [details, setDetails] = useState(null);
@@ -111,11 +117,20 @@ const MediaDetailInner = ({ mediaType, id }) => {
     }
     try {
       const saved = await toggleWatchlist(mediaType, numericId);
-      showToast({
-        message: saved
-          ? `Added "${details.name}" to your watchlist.`
-          : `Removed "${details.name}" from your watchlist.`,
-      });
+      if (saved) {
+        showToast({ message: `Added "${details.name}" to your watchlist.` });
+      } else {
+        showToast({
+          message: `Removed "${details.name}" from your watchlist.`,
+          actionLabel: 'Undo',
+          icon: 'undo',
+          durationMs: 5000,
+          onAction: async () => {
+            await addWatchlistItem(mediaType, numericId);
+            showToast({ message: `Restored "${details.name}" to your watchlist.` });
+          },
+        });
+      }
     } catch (err) {
       showToast({ message: err.response?.data?.message || 'Could not update watchlist.' });
     }
@@ -139,7 +154,18 @@ const MediaDetailInner = ({ mediaType, id }) => {
       if (watchedDoc) {
         await api.delete(`/watched/movie/${numericId}`);
         setWatchedDoc(null);
-        showToast({ message: `Removed "${details.name}" from watched history.` });
+        showToast({
+          message: `Removed "${details.name}" from watched history.`,
+          actionLabel: 'Undo',
+          icon: 'undo',
+          durationMs: 5000,
+          onAction: async () => {
+            const restored = await api.post(`/watched/movie/${numericId}`);
+            setWatchedDoc(restored.data.watched);
+            await refreshWatchlistKeys();
+            showToast({ message: `Restored "${details.name}" to watched history.` });
+          },
+        });
       } else {
         const { data } = await api.post(`/watched/movie/${numericId}`);
         setWatchedDoc(data.watched);

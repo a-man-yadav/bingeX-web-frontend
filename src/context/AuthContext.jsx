@@ -88,43 +88,51 @@ export const AuthProvider = ({ children }) => {
     [togglingKeys]
   );
 
+  const addWatchlistItem = useCallback(async (mediaType, tmdbId) => {
+    const key = `${mediaType}:${tmdbId}`;
+    setTogglingKeys((prev) => new Set(prev).add(key));
+    try {
+      await api.post(`/watchlist/${mediaType}/${tmdbId}`);
+      setWatchlistKeys((prev) => new Set(prev).add(key));
+      return true;
+    } finally {
+      setTogglingKeys((prev) => {
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
+    }
+  }, []);
+
+  const removeWatchlistItem = useCallback(async (mediaType, tmdbId) => {
+    const key = `${mediaType}:${tmdbId}`;
+    setTogglingKeys((prev) => new Set(prev).add(key));
+    try {
+      await api.delete(`/watchlist/${mediaType}/${tmdbId}`);
+      setWatchlistKeys((prev) => {
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
+      return false;
+    } finally {
+      setTogglingKeys((prev) => {
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
+    }
+  }, []);
+
   const toggleWatchlist = useCallback(
     async (mediaType, tmdbId) => {
       const key = `${mediaType}:${tmdbId}`;
-      const currentlySaved = watchlistKeys.has(key);
-
-      setTogglingKeys((prev) => {
-        const next = new Set(prev);
-        next.add(key);
-        return next;
-      });
-
-      try {
-        if (currentlySaved) {
-          await api.delete(`/watchlist/${mediaType}/${tmdbId}`);
-          setWatchlistKeys((prev) => {
-            const next = new Set(prev);
-            next.delete(key);
-            return next;
-          });
-          return false;
-        }
-        await api.post(`/watchlist/${mediaType}/${tmdbId}`);
-        setWatchlistKeys((prev) => {
-          const next = new Set(prev);
-          next.add(key);
-          return next;
-        });
-        return true;
-      } finally {
-        setTogglingKeys((prev) => {
-          const next = new Set(prev);
-          next.delete(key);
-          return next;
-        });
+      if (watchlistKeys.has(key)) {
+        return removeWatchlistItem(mediaType, tmdbId);
       }
+      return addWatchlistItem(mediaType, tmdbId);
     },
-    [watchlistKeys]
+    [watchlistKeys, addWatchlistItem, removeWatchlistItem]
   );
 
   return (
@@ -138,6 +146,8 @@ export const AuthProvider = ({ children }) => {
         isInWatchlist,
         isTogglingWatchlist,
         toggleWatchlist,
+        addWatchlistItem,
+        removeWatchlistItem,
         refreshWatchlistKeys: loadWatchlistKeys,
       }}
     >

@@ -19,29 +19,35 @@ export const ToastProvider = ({ children }) => {
     setToast(null);
   }, []);
 
-  const showToast = useCallback(({ message, actionLabel, actionTo }) => {
-    if (timerRef.current) {
-      window.clearTimeout(timerRef.current);
-    }
+  const showToast = useCallback(
+    ({ message, actionLabel, actionTo, onAction, icon, durationMs = TOAST_DURATION_MS }) => {
+      if (timerRef.current) {
+        window.clearTimeout(timerRef.current);
+      }
 
-    setToast({
-      id: Date.now(),
-      message,
-      actionLabel,
-      actionTo,
-    });
+      setToast({
+        id: Date.now(),
+        message,
+        actionLabel,
+        actionTo,
+        onAction,
+        icon: icon || (actionTo === '/login' ? 'lock' : 'check_circle'),
+      });
 
-    timerRef.current = window.setTimeout(() => {
-      setToast(null);
-      timerRef.current = null;
-    }, TOAST_DURATION_MS);
-  }, []);
+      timerRef.current = window.setTimeout(() => {
+        setToast(null);
+        timerRef.current = null;
+      }, durationMs);
+    },
+    []
+  );
 
   const showLoginPrompt = useCallback(() => {
     showToast({
       message: 'You need to login first',
       actionLabel: 'Log in',
       actionTo: '/login',
+      icon: 'lock',
     });
   }, [showToast]);
 
@@ -76,16 +82,25 @@ export const ToastProvider = ({ children }) => {
             className="material-symbols-outlined text-[20px] text-accent shrink-0"
             aria-hidden="true"
           >
-            lock
+            {toast.icon}
           </span>
           <span className="text-sm font-medium text-dark-on-surface">{toast.message}</span>
-          {toast.actionLabel && toast.actionTo && (
+          {toast.actionLabel && (toast.actionTo || toast.onAction) && (
             <button
               type="button"
-              onClick={() => {
+              onClick={async () => {
                 const target = toast.actionTo;
+                const callback = toast.onAction;
                 dismissToast();
-                navigate(target);
+                if (callback) {
+                  try {
+                    await callback();
+                  } catch {
+                    // Caller handles errors if needed
+                  }
+                } else if (target) {
+                  navigate(target);
+                }
               }}
               className="px-3.5 py-1 rounded-full text-xs font-semibold bg-accent text-[#17122b] hover:opacity-90 active:scale-95 transition-all shrink-0"
             >

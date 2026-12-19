@@ -14,7 +14,7 @@ const TABS = [
 ];
 
 const Watchlist = () => {
-  const { user } = useAuth();
+  const { user, addWatchlistItem } = useAuth();
   const { showToast } = useToast();
 
   const [activeTab, setActiveTab] = useState('movie');
@@ -82,7 +82,18 @@ const Watchlist = () => {
 
   const handleWatchlistChange = ({ mediaType, id, saved, item }) => {
     if (saved) return;
-    showToast({ message: `Removed "${item.name}" from your watchlist.` });
+    showToast({
+      message: `Removed "${item.name}" from your watchlist.`,
+      actionLabel: 'Undo',
+      icon: 'undo',
+      durationMs: 5000,
+      onAction: async () => {
+        await addWatchlistItem(mediaType, id);
+        setLoading(true);
+        setReloadTick((prev) => prev + 1);
+        showToast({ message: `Restored "${item.name}" to your watchlist.` });
+      },
+    });
     if (items.length === 1 && page > 1) {
       setLoading(true);
       setPage((prev) => prev - 1);

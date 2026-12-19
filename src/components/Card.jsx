@@ -3,8 +3,14 @@ import { useAuth } from '../context/useAuth';
 import { useToast } from '../context/useToast';
 
 const Card = ({ item, showWatchlist = true, onWatchlistChange }) => {
-  const { user, isInWatchlist, isTogglingWatchlist, toggleWatchlist } = useAuth();
-  const { showLoginPrompt } = useToast();
+  const {
+    user,
+    isInWatchlist,
+    isTogglingWatchlist,
+    toggleWatchlist,
+    addWatchlistItem,
+  } = useAuth();
+  const { showLoginPrompt, showToast } = useToast();
 
   if (!item) return null;
 
@@ -26,9 +32,24 @@ const Card = ({ item, showWatchlist = true, onWatchlistChange }) => {
     }
     try {
       const saved = await toggleWatchlist(mediaType, id);
-      onWatchlistChange?.({ mediaType, id, saved, item });
+      if (onWatchlistChange) {
+        onWatchlistChange({ mediaType, id, saved, item });
+      } else if (saved) {
+        showToast({ message: `Added "${item.name}" to your watchlist.` });
+      } else {
+        showToast({
+          message: `Removed "${item.name}" from your watchlist.`,
+          actionLabel: 'Undo',
+          icon: 'undo',
+          durationMs: 5000,
+          onAction: async () => {
+            await addWatchlistItem(mediaType, id);
+            showToast({ message: `Restored "${item.name}" to your watchlist.` });
+          },
+        });
+      }
     } catch {
-      // Keep current state on failure
+      showToast({ message: 'Could not update watchlist.', icon: 'error' });
     }
   };
 

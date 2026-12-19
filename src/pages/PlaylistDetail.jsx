@@ -173,7 +173,17 @@ const PlaylistDetailInner = ({ id }) => {
     try {
       const { data } = await api.delete(`/playlists/${id}/items/${item.mediaType}/${item.tmdbId}`);
       setPlaylist(data.playlist);
-      showToast({ message: `Removed "${item.name}" from playlist.` });
+      showToast({
+        message: `Removed "${item.name}" from playlist.`,
+        actionLabel: 'Undo',
+        icon: 'undo',
+        durationMs: 5000,
+        onAction: async () => {
+          const restored = await api.post(`/playlists/${id}/items/${item.mediaType}/${item.tmdbId}`);
+          setPlaylist(restored.data.playlist);
+          showToast({ message: `Restored "${item.name}" to playlist.` });
+        },
+      });
     } catch (err) {
       showToast({ message: err.response?.data?.message || 'Could not remove item.' });
     } finally {
