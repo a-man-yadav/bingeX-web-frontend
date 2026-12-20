@@ -91,7 +91,7 @@ const Dock = () => {
         <span
           ref={pillRef}
           aria-hidden="true"
-          className="pointer-events-none invisible absolute top-1.5 bottom-1.5 left-0 z-0 rounded-full bg-[#9c8bfd]/90 backdrop-blur-md ring-1 ring-white/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_4px_20px_rgba(156,139,253,0.45)]"
+          className="pointer-events-none invisible absolute top-1.5 bottom-1.5 left-0 z-0 rounded-full bg-[#9c8bfd]/92 ring-1 ring-white/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_4px_20px_rgba(156,139,253,0.45)]"
         />
 
         {DOCK_ITEMS.map(({ label, to, icon, end }, index) => (

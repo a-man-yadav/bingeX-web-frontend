@@ -12,7 +12,6 @@ const loadInitialPending = (locationState) => {
   if (locationState?.contact) {
     return {
       contact: locationState.contact,
-      contactType: locationState.contactType || (locationState.contact.includes('@') ? 'email' : 'phone'),
     };
   }
   try {
@@ -22,14 +21,13 @@ const loadInitialPending = (locationState) => {
       if (parsed?.contact) {
         return {
           contact: parsed.contact,
-          contactType: parsed.contactType || (parsed.contact.includes('@') ? 'email' : 'phone'),
         };
       }
     }
   } catch {
     // ignore storage errors
   }
-  return { contact: '', contactType: 'email' };
+  return { contact: '' };
 };
 
 const VerifyOTP = () => {
@@ -126,7 +124,7 @@ const VerifyOTP = () => {
     setError('');
     try {
       await api.post('/auth/verify-otp', {
-        identifier: pending.contact,
+        email: pending.contact,
         otp,
       });
       sessionStorage.removeItem(PENDING_OTP_STORAGE_KEY);
@@ -145,7 +143,7 @@ const VerifyOTP = () => {
     setResending(true);
     setError('');
     try {
-      await api.post('/auth/resend-otp', { identifier: pending.contact });
+      await api.post('/auth/resend-otp', { email: pending.contact });
       setCooldown(60);
       showToast({ message: 'A fresh OTP has been sent.' });
     } catch (err) {
@@ -174,7 +172,7 @@ const VerifyOTP = () => {
           <p className="mt-2 text-sm text-white/65">
             {pending.contact ? (
               <>
-                Enter the 6-digit code sent to your {pending.contactType}{' '}
+                Enter the 6-digit code sent to your email{' '}
                 <span className="font-medium text-white">{pending.contact}</span>.
               </>
             ) : (

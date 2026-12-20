@@ -413,9 +413,9 @@ const Header = () => {
                       <p className="text-sm font-semibold text-dark-on-surface truncate">
                         @{user.username}
                       </p>
-                      {(user.email || user.phone) && (
+                      {user.email && (
                         <p className="text-xs text-dark-on-surface-variant truncate">
-                          {user.email || user.phone}
+                          {user.email}
                         </p>
                       )}
                     </div>

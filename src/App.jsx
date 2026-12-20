@@ -48,7 +48,7 @@ const App = () => {
       {isAuthPage && <BackgroundStairs />}
       {!isAuthPage && <Header />}
 
-      <ErrorBoundary key={pathname}>
+      <ErrorBoundary key={isAuthPage ? 'auth' : pathname}>
         <Suspense fallback={<RouteSkeleton />}>
           <Routes>
             <Route path="/" element={<Explore />} />

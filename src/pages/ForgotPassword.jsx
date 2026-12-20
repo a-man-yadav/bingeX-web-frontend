@@ -31,16 +31,16 @@ const ForgotPassword = () => {
 
   const requestResetOtp = async (e) => {
     if (e) e.preventDefault();
-    const trimmed = identifier.trim();
-    if (!trimmed) {
-      setError('Enter your registered email or phone number.');
+    const trimmed = identifier.trim().toLowerCase();
+    if (!trimmed || !/^\S+@\S+\.\S+$/.test(trimmed)) {
+      setError('Enter your registered email address.');
       return;
     }
 
     setLoading(true);
     setError('');
     try {
-      await api.post('/auth/forgot-password', { identifier: trimmed });
+      await api.post('/auth/forgot-password', { email: trimmed });
       setStep(2);
       setCooldown(60);
       showToast({ message: `Reset code sent to ${trimmed}` });
@@ -71,7 +71,7 @@ const ForgotPassword = () => {
     setError('');
     try {
       await api.post('/auth/reset-password', {
-        identifier: identifier.trim(),
+        email: identifier.trim().toLowerCase(),
         otp: cleanOtp,
         newPassword,
       });
@@ -107,7 +107,7 @@ const ForgotPassword = () => {
           </h1>
           <p className="mt-2 text-sm text-white/65">
             {step === 1
-              ? 'We will send a 6-digit reset OTP to your email or phone.'
+              ? 'We will send a 6-digit reset OTP to your email.'
               : `Enter the OTP sent to ${identifier.trim()} and choose a new password.`}
           </p>
         </div>
@@ -123,8 +123,9 @@ const ForgotPassword = () => {
             <div className="relative">
               <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/45" />
               <input
-                type="text"
-                placeholder="Email or phone (+1234567890)"
+                type="email"
+                autoComplete="email"
+                placeholder="Email address"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 className={inputClass}
@@ -207,7 +208,7 @@ const ForgotPassword = () => {
                 }}
                 className="hover:text-white"
               >
-                Change email/phone
+                Change email
               </button>
               <button
                 type="button"

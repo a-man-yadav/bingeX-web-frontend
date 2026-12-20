@@ -101,31 +101,31 @@ html.light {
 
 .glass-header {
   background: linear-gradient(180deg, var(--glass-header-top), var(--glass-header-mid), var(--glass-header-bottom));
-  backdrop-filter: blur(28px) saturate(160%);
   -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
   box-shadow: 0 12px 32px var(--glass-shadow);
 }
 
 .glass-control {
   background: linear-gradient(180deg, var(--glass-bg-top), var(--glass-bg-mid), var(--glass-bg-bottom));
-  backdrop-filter: blur(24px) saturate(160%);
   -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
   border: 1px solid var(--glass-border);
   box-shadow: inset 0 -1px 1px var(--glass-highlight), inset 0 1px 1px var(--glass-soft-edge), 0 8px 24px var(--glass-shadow);
 }
 
 .glass-dock {
   background: linear-gradient(180deg, var(--glass-dock-top), var(--glass-dock-mid), var(--glass-dock-bottom));
-  backdrop-filter: blur(28px) saturate(160%);
   -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
   border: 1px solid var(--glass-border);
   box-shadow: inset 0 1px 1px var(--glass-highlight), inset 0 -1px 1px var(--glass-soft-edge), 0 16px 40px var(--glass-shadow);
 }
 
 .glass-panel {
   background: linear-gradient(180deg, var(--glass-panel-top), var(--glass-panel-bottom));
-  backdrop-filter: blur(28px) saturate(160%);
   -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
   border: 1px solid var(--glass-border);
   box-shadow: inset 0 1px 1px var(--glass-highlight), 0 20px 48px var(--glass-shadow);
 }
@@ -134,14 +134,14 @@ html.light {
 @media (max-width: 767px) {
   .glass-header,
   .glass-dock {
-    backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
   }
 
   .glass-control,
   .glass-panel {
-    backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
   }
 }
 

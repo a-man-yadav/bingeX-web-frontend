@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { GoogleLogin } from '@react-oauth/google';
 import gsap from 'gsap';
-import { ArrowLeft, Eye, EyeOff, Loader2, Lock, Mail, Sparkles, User } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Loader2, Lock, Mail, User } from 'lucide-react';
 import api from '../utils/api';
 import { useAuth } from '../context/useAuth';
 import { useToast } from '../context/useToast';
@@ -10,8 +10,6 @@ import { isPasswordValid } from '../utils/passwordRules';
 import PasswordChecklist from './PasswordChecklist';
 
 export const PENDING_OTP_STORAGE_KEY = 'bingex-pending-otp';
-
-const detectContactType = (value) => (value.includes('@') ? 'email' : 'phone');
 
 const AuthPortal = () => {
   const { pathname } = useLocation();
@@ -159,9 +157,9 @@ const AuthPortal = () => {
 
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
-    const identifier = loginIdentifier.trim();
-    if (!identifier || !loginPassword) {
-      setLoginError('Please enter your email/phone and password.');
+    const email = loginIdentifier.trim().toLowerCase();
+    if (!email || !loginPassword) {
+      setLoginError('Please enter your email and password.');
       return;
     }
 
@@ -169,7 +167,7 @@ const AuthPortal = () => {
     setLoginError('');
     try {
       await api.post('/auth/login', {
-        identifier,
+        email,
         password: loginPassword,
       });
       await refreshUser();
@@ -186,14 +184,14 @@ const AuthPortal = () => {
   const handleSignupSubmit = async (e) => {
     e.preventDefault();
     const username = signupUsername.trim();
-    const identifier = signupIdentifier.trim();
+    const email = signupIdentifier.trim().toLowerCase();
 
     if (username.length < 3 || username.length > 15) {
       setSignupError('Username must be between 3 and 15 characters.');
       return;
     }
-    if (!identifier) {
-      setSignupError('Please enter a valid email or phone number.');
+    if (!email || !/^\S+@\S+\.\S+$/.test(email)) {
+      setSignupError('Please enter a valid email address.');
       return;
     }
     if (!isPasswordValid(signupPassword)) {
@@ -206,15 +204,14 @@ const AuthPortal = () => {
     try {
       await api.post('/auth/signup', {
         username,
-        identifier,
+        email,
         password: signupPassword,
       });
 
-      const contactType = detectContactType(identifier);
-      const pendingPayload = { contact: identifier, contactType };
+      const pendingPayload = { contact: email, contactType: 'email' };
       sessionStorage.setItem(PENDING_OTP_STORAGE_KEY, JSON.stringify(pendingPayload));
 
-      showToast({ message: `OTP sent to ${identifier}` });
+      showToast({ message: `OTP sent to ${email}` });
       navigate('/verify-otp', { state: pendingPayload });
     } catch (err) {
       const msg = err.response?.data?.message || 'Could not create account.';
@@ -282,7 +279,7 @@ const AuthPortal = () => {
             <div className="mb-6">
               <h1 className="text-3xl font-bold tracking-tight text-white">Welcome Back</h1>
               <p className="mt-1.5 text-sm text-white/60">
-                Sign in with your email, phone number, or Google.
+                Sign in with your email or Google.
               </p>
             </div>
 
@@ -296,9 +293,9 @@ const AuthPortal = () => {
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/45" />
                 <input
-                  type="text"
-                  autoComplete="username"
-                  placeholder="Email or phone (+1234567890)"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="Email address"
                   value={loginIdentifier}
                   onChange={(e) => setLoginIdentifier(e.target.value)}
                   className={inputClass}
@@ -401,9 +398,9 @@ const AuthPortal = () => {
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/45" />
                 <input
-                  type="text"
+                  type="email"
                   autoComplete="email"
-                  placeholder="Email or phone (+1234567890)"
+                  placeholder="Email address"
                   value={signupIdentifier}
                   onChange={(e) => setSignupIdentifier(e.target.value)}
                   className={inputClass}
@@ -475,10 +472,6 @@ const AuthPortal = () => {
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.22),transparent_48%),radial-gradient(circle_at_bottom_left,rgba(157,140,255,0.28),transparent_52%)]" />
 
           <div ref={overlayContentRef} className="will-change-transform relative z-10 px-10 text-center text-white">
-            <div className="mx-auto mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-white/25 bg-white/15 shadow-inner">
-              <Sparkles className="h-6 w-6 text-white" />
-            </div>
-
             {isSignup ? (
               <>
                 <h2 className="text-3xl font-bold tracking-tight">Already a Member?</h2>

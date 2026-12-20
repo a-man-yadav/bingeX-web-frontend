@@ -24,7 +24,7 @@ const ProfileBanner = ({ user, loading = false, onEdit, onLogout, loggingOut = f
   if (!user) return null;
 
   const memberSince = formatMemberSince(user.createdAt);
-  const isVerified = Boolean(user.isEmailVerified || user.isPhoneVerified);
+  const isVerified = Boolean(user.isEmailVerified);
   const bannerUrl = user.banner?.url;
   const avatarUrl = user.avatar?.url;
 
