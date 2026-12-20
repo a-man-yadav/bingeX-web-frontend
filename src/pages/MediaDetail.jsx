@@ -23,6 +23,7 @@ import CreditsStrip from '../components/CreditsStrip';
 import SeasonsAccordion from '../components/SeasonsAccordion';
 import AddToPlaylistModal from '../components/AddToPlaylistModal';
 import TrailerModal from '../components/TrailerModal';
+import WatchBurst from '../components/WatchBurst';
 import Card from '../components/Card';
 
 const isMovieFutureRelease = (dateStr) => {
@@ -71,6 +72,7 @@ const MediaDetailInner = ({ mediaType, id }) => {
   const [reloadTick, setReloadTick] = useState(0);
 
   const [markingMovie, setMarkingMovie] = useState(false);
+  const [movieBurstTick, setMovieBurstTick] = useState(0);
   const [playlistModalOpen, setPlaylistModalOpen] = useState(false);
   const [trailerOpen, setTrailerOpen] = useState(false);
 
@@ -167,9 +169,10 @@ const MediaDetailInner = ({ mediaType, id }) => {
           },
         });
       } else {
+        setMovieBurstTick((t) => t + 1);
         const { data } = await api.post(`/watched/movie/${numericId}`);
         setWatchedDoc(data.watched);
-        await refreshWatchlistKeys();
+        refreshWatchlistKeys().catch(() => {});
         showToast({ message: `Marked "${details.name}" as watched!` });
       }
     } catch (err) {
@@ -456,14 +459,17 @@ const MediaDetailInner = ({ mediaType, id }) => {
                   disabled={markingMovie || (!isMovieWatched && isMovieUpcoming)}
                   onClick={handleToggleMovieWatched}
                   title={!isMovieWatched && isMovieUpcoming ? 'Not released yet' : undefined}
-                  className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold transition ${
+                  className={`relative overflow-visible inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold transition-transform duration-100 ${
+                    movieBurstTick > 0 ? 'animate-watch-pop' : ''
+                  } ${
                     !isMovieWatched && isMovieUpcoming
                       ? 'border border-dark-outline-variant/40 bg-dark-surface-container text-dark-on-surface-variant opacity-55 cursor-not-allowed'
                       : isMovieWatched
-                        ? 'border border-emerald-400/50 bg-emerald-500/15 text-emerald-400 active:scale-95'
-                        : 'glass-control text-dark-on-surface hover:border-accent/60 active:scale-95'
+                        ? 'border border-emerald-400/50 bg-emerald-500/15 text-emerald-400 active:scale-[0.86]'
+                        : 'glass-control text-dark-on-surface hover:border-accent/60 active:scale-[0.86]'
                   }`}
                 >
+                  <WatchBurst burstKey={movieBurstTick} />
                   {markingMovie ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : !isMovieWatched && isMovieUpcoming ? (

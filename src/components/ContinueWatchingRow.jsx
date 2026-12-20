@@ -5,7 +5,7 @@ import api from '../utils/api';
 import { useAuth } from '../context/useAuth';
 import { useToast } from '../context/useToast';
 
-const ContinueWatchingRow = ({ onMarked }) => {
+const ContinueWatchingRow = ({ onMarked, limit = 3 }) => {
   const { user, refreshWatchlistKeys } = useAuth();
   const { showToast } = useToast();
   const trackRef = useRef(null);
@@ -17,9 +17,11 @@ const ContinueWatchingRow = ({ onMarked }) => {
 
   const fetchContinueWatching = useCallback(async () => {
     if (!userId) return [];
-    const { data } = await api.get('/watched/continue-watching');
-    return data.results || [];
-  }, [userId]);
+    const { data } = await api.get('/watched/continue-watching', {
+      params: { limit },
+    });
+    return (data.results || []).slice(0, limit);
+  }, [userId, limit]);
 
   useEffect(() => {
     if (!userId) return undefined;

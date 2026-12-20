@@ -225,10 +225,10 @@ const Header = () => {
             </span>
             <input
               type="text"
-              aria-label="Search movies, shows, actors"
+              aria-label="Search movies, shows, actors, genres"
               aria-autocomplete="list"
               aria-expanded={showDropdown}
-              placeholder="Movies, shows, actors..."
+              placeholder="Movies, shows, actors, genres..."
               value={query}
               onFocus={handleSearchFocus}
               onChange={(e) => handleQueryChange(e.target.value)}

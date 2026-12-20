@@ -65,7 +65,8 @@ const Card = ({ item, showWatchlist = true, onWatchlistChange }) => {
             src={item.poster}
             alt={item.name}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105 will-change-transform"
+            decoding="async"
+            className="h-full w-full object-cover transition-transform duration-300 ease-out sm:group-hover:scale-105"
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-dark-surface-container-high text-dark-on-surface-variant p-3 text-center">
@@ -77,7 +78,7 @@ const Card = ({ item, showWatchlist = true, onWatchlistChange }) => {
         )}
 
         {/* Movie / Series tablet at top-left */}
-        <span className="absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 rounded-md bg-black/70 backdrop-blur-md border border-white/15 text-[11px] font-medium text-white">
+        <span className="absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 rounded-md bg-black/80 border border-white/15 text-[11px] font-medium text-white">
           {typeLabel}
         </span>
 
@@ -89,10 +90,10 @@ const Card = ({ item, showWatchlist = true, onWatchlistChange }) => {
             onClick={handleWatchlistClick}
             aria-label={isSaved ? 'Remove from Watchlist' : 'Add to Watchlist'}
             title={isSaved ? 'In Watchlist' : 'Add to Watchlist'}
-            className={`absolute top-2.5 right-2.5 z-10 inline-flex items-center justify-center w-8 h-8 rounded-full border backdrop-blur-md transition-all active:scale-90 ${
+            className={`absolute top-2.5 right-2.5 z-10 inline-flex items-center justify-center w-8 h-8 rounded-full border transition-all active:scale-90 ${
               isSaved
-                ? 'bg-accent/25 border-accent text-accent opacity-100'
-                : 'bg-black/65 border-white/20 text-white opacity-100 sm:opacity-0 sm:group-hover:opacity-100 hover:bg-black/85 hover:border-accent/60'
+                ? 'bg-[#1f1938]/90 border-accent text-accent opacity-100'
+                : 'bg-black/75 border-white/20 text-white opacity-100 sm:opacity-0 sm:group-hover:opacity-100 hover:bg-black/90 hover:border-accent/60'
             }`}
           >
             <span

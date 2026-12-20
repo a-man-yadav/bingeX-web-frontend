@@ -3,15 +3,17 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
 import api from '../utils/api';
 import { useToast } from '../context/useToast';
+import { useUrlPage } from '../utils/useUrlPage';
+import NotFound from '../pages/NotFound';
 import Card from './Card';
 
 const PAGE_LIMIT = 20;
 
 const WatchedHistoryView = ({ mediaType, title, emptyMessage }) => {
   const { showToast } = useToast();
+  const { page, rawPage, isInvalidPage, setUrlPage } = useUrlPage();
 
   const [items, setItems] = useState([]);
-  const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalResults, setTotalResults] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -20,6 +22,7 @@ const WatchedHistoryView = ({ mediaType, title, emptyMessage }) => {
   const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
+    if (isInvalidPage) return undefined;
     let active = true;
 
     (async () => {
@@ -44,11 +47,11 @@ const WatchedHistoryView = ({ mediaType, title, emptyMessage }) => {
     return () => {
       active = false;
     };
-  }, [mediaType, page, reloadTick]);
+  }, [mediaType, page, isInvalidPage, reloadTick]);
 
   const handlePageChange = (nextPage) => {
     setLoading(true);
-    setPage(nextPage);
+    setUrlPage(nextPage);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -60,7 +63,7 @@ const WatchedHistoryView = ({ mediaType, title, emptyMessage }) => {
       showToast({ message: `Removed "${item.name}" from watched history.` });
       if (items.length === 1 && page > 1) {
         setLoading(true);
-        setPage((p) => p - 1);
+        setUrlPage(page - 1);
       } else {
         setItems((prev) => prev.filter((entry) => entry.tmdbId !== item.tmdbId));
         setTotalResults((count) => Math.max(0, count - 1));
@@ -71,6 +74,20 @@ const WatchedHistoryView = ({ mediaType, title, emptyMessage }) => {
       setRemovingKey('');
     }
   };
+
+  const isOutOfRange = isInvalidPage || (!loading && !error && page > totalPages);
+  if (isOutOfRange) {
+    return (
+      <NotFound
+        subtitle={`Page "${rawPage}" is out of range for ${title} (max page: ${totalPages}).`}
+        resetLabel="Go to Page 1"
+        onReset={() => {
+          setLoading(true);
+          setUrlPage(1);
+        }}
+      />
+    );
+  }
 
   return (
     <main className="mx-auto max-w-7xl px-4 sm:px-6 py-6 sm:py-8 space-y-6">

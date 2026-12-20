@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../utils/api';
+import { useUrlPage } from '../utils/useUrlPage';
+import NotFound from '../pages/NotFound';
 import Card from './Card';
 
 const PER_PAGE = 42;
 
 const TopRatedListPageInner = ({ mediaType, title }) => {
-  const [page, setPage] = useState(1);
+  const { page, rawPage, isInvalidPage, setUrlPage } = useUrlPage();
   const [allItems, setAllItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -39,12 +41,28 @@ const TopRatedListPageInner = ({ mediaType, title }) => {
   }, [mediaType, reloadTick]);
 
   const totalPages = Math.max(1, Math.ceil(allItems.length / PER_PAGE));
+  const isOutOfRange =
+    !loading && !error && (isInvalidPage || (allItems.length > 0 && page > totalPages));
+
+  if (isOutOfRange) {
+    return (
+      <NotFound
+        subtitle={`Page "${rawPage}" doesn't exist here — ${title} only has ${totalPages} pages.`}
+        resetLabel="Go to Page 1"
+        onReset={() => {
+          setUrlPage(1);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
+    );
+  }
+
   const safePage = Math.min(page, totalPages);
   const visibleItems = allItems.slice((safePage - 1) * PER_PAGE, safePage * PER_PAGE);
 
   const handlePageChange = (nextPage) => {
     if (nextPage === safePage) return;
-    setPage(nextPage);
+    setUrlPage(nextPage);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -99,8 +117,8 @@ const TopRatedListPageInner = ({ mediaType, title }) => {
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5">
-          {visibleItems.map((item) => (
-            <Card key={`${item.mediaType}:${item.id}`} item={item} />
+          {visibleItems.map((item, idx) => (
+            <Card key={`${item.mediaType}:${item.id}:${item.rank ?? idx}`} item={item} />
           ))}
         </div>
       )}

@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, Clock, Loader2, Star } from 'lucide-react';
 import api from '../utils/api';
 import { useAuth } from '../context/useAuth';
 import { useToast } from '../context/useToast';
+import WatchBurst from './WatchBurst';
 
 const getTodayIso = () => new Intl.DateTimeFormat('en-CA').format(new Date());
 
@@ -33,26 +34,45 @@ const SeasonsAccordion = ({
   const [openSeasons, setOpenSeasons] = useState(() => new Set());
   const [seasonCache, setSeasonCache] = useState({});
   const [loadingSeason, setLoadingSeason] = useState({});
-  const [busyKey, setBusyKey] = useState('');
+  const [pendingOps, setPendingOps] = useState({});
+  const [busySeasonKeys, setBusySeasonKeys] = useState(() => new Set());
+  const [burstTicks, setBurstTicks] = useState({});
   const [promptTarget, setPromptTarget] = useState(null);
+  const queueRef = useRef(Promise.resolve());
+  const opTokensRef = useRef({});
 
-  const watchedSet = useMemo(() => {
+  const triggerBurst = (key) => {
+    setBurstTicks((prev) => ({ ...prev, [key]: (prev[key] || 0) + 1 }));
+  };
+
+  const enqueueWatchedTask = (task) => {
+    const run = queueRef.current.then(task, task);
+    queueRef.current = run.catch(() => {});
+    return run;
+  };
+
+  const { watchedSet, watchedBySeason, totalWatchedCount } = useMemo(() => {
     const set = new Set();
     for (const ep of watchedDoc?.watchedEpisodes || []) {
       set.add(`${ep.seasonNumber}:${ep.episodeNumber}`);
     }
-    return set;
-  }, [watchedDoc]);
-
-  const watchedBySeason = useMemo(() => {
-    const map = {};
-    for (const ep of watchedDoc?.watchedEpisodes || []) {
-      map[ep.seasonNumber] = (map[ep.seasonNumber] || 0) + 1;
+    for (const [key, desired] of Object.entries(pendingOps)) {
+      if (desired) set.add(key);
+      else set.delete(key);
     }
-    return map;
-  }, [watchedDoc]);
 
-  const totalWatchedCount = watchedDoc?.watchedEpisodes?.length || 0;
+    const bySeason = {};
+    for (const key of set) {
+      const sNum = Number(key.split(':')[0]);
+      bySeason[sNum] = (bySeason[sNum] || 0) + 1;
+    }
+
+    return {
+      watchedSet: set,
+      watchedBySeason: bySeason,
+      totalWatchedCount: set.size,
+    };
+  }, [watchedDoc, pendingOps]);
   const progressPercent =
     totalEpisodes > 0 ? Math.min(100, Math.round((totalWatchedCount / totalEpisodes) * 100)) : 0;
 
@@ -82,23 +102,53 @@ const SeasonsAccordion = ({
     });
   };
 
-  const submitEpisodeMark = async (seasonNumber, episodeNumber, includePrevious = 'none') => {
-    const key = `ep:${seasonNumber}:${episodeNumber}`;
-    setBusyKey(key);
-    try {
-      const { data } = await api.post(
-        `/watched/tv/${seriesId}/season/${seasonNumber}/episode/${episodeNumber}`,
-        { includePrevious }
-      );
-      onWatchedUpdated(data.watched);
-      await refreshWatchlistKeys();
-      showToast({ message: data.message || 'Episode marked as watched.' });
-    } catch (err) {
-      showToast({ message: err.response?.data?.message || 'Could not mark episode as watched.' });
-    } finally {
-      setBusyKey('');
-      setPromptTarget(null);
+  const submitEpisodeMark = (seasonNumber, episodeNumber, includePrevious = 'none') => {
+    const epKey = `${seasonNumber}:${episodeNumber}`;
+    const burstKey = `ep:${epKey}`;
+    const opToken = Symbol('op');
+
+    setPromptTarget(null);
+    triggerBurst(burstKey);
+
+    if (includePrevious === 'none') {
+      opTokensRef.current[epKey] = opToken;
+      setPendingOps((prev) => ({ ...prev, [epKey]: true }));
+    } else {
+      setBusySeasonKeys((prev) => new Set(prev).add(`season:${seasonNumber}`));
     }
+
+    return enqueueWatchedTask(async () => {
+      try {
+        const { data } = await api.post(
+          `/watched/tv/${seriesId}/season/${seasonNumber}/episode/${episodeNumber}`,
+          { includePrevious }
+        );
+        onWatchedUpdated(data.watched);
+        refreshWatchlistKeys().catch(() => {});
+        if (includePrevious !== 'none') {
+          showToast({ message: data.message || 'Episodes marked as watched.' });
+        }
+      } catch (err) {
+        showToast({ message: err.response?.data?.message || 'Could not mark episode as watched.' });
+      } finally {
+        if (includePrevious === 'none') {
+          if (opTokensRef.current[epKey] === opToken) {
+            setPendingOps((prev) => {
+              if (prev[epKey] === undefined) return prev;
+              const next = { ...prev };
+              delete next[epKey];
+              return next;
+            });
+          }
+        } else {
+          setBusySeasonKeys((prev) => {
+            const next = new Set(prev);
+            next.delete(`season:${seasonNumber}`);
+            return next;
+          });
+        }
+      }
+    });
   };
 
   const handleEpisodeClick = async (seasonNumber, episode) => {
@@ -108,7 +158,8 @@ const SeasonsAccordion = ({
     }
 
     const epNum = episode.episodeNumber;
-    const isWatched = watchedSet.has(`${seasonNumber}:${epNum}`);
+    const epKey = `${seasonNumber}:${epNum}`;
+    const isWatched = watchedSet.has(epKey);
 
     if (!isWatched && !isReleasedDate(episode.airDate)) {
       showToast({ message: 'Cannot mark an unreleased episode as watched.' });
@@ -116,18 +167,28 @@ const SeasonsAccordion = ({
     }
 
     if (isWatched) {
-      const key = `ep:${seasonNumber}:${epNum}`;
-      setBusyKey(key);
-      try {
-        await api.delete(`/watched/tv/${seriesId}/season/${seasonNumber}/episode/${epNum}`);
-        const statusRes = await api.get(`/watched/tv/${seriesId}`);
-        onWatchedUpdated(statusRes.data.watched);
-        showToast({ message: `Unmarked S${seasonNumber} E${epNum}.` });
-      } catch (err) {
-        showToast({ message: err.response?.data?.message || 'Could not update episode.' });
-      } finally {
-        setBusyKey('');
-      }
+      const unmarkToken = Symbol('unmark');
+      opTokensRef.current[epKey] = unmarkToken;
+      setPendingOps((prev) => ({ ...prev, [epKey]: false }));
+      enqueueWatchedTask(async () => {
+        try {
+          const { data } = await api.delete(
+            `/watched/tv/${seriesId}/season/${seasonNumber}/episode/${epNum}`
+          );
+          onWatchedUpdated(data.watched ?? null);
+        } catch (err) {
+          showToast({ message: err.response?.data?.message || 'Could not update episode.' });
+        } finally {
+          if (opTokensRef.current[epKey] === unmarkToken) {
+            setPendingOps((prev) => {
+              if (prev[epKey] === undefined) return prev;
+              const next = { ...prev };
+              delete next[epKey];
+              return next;
+            });
+          }
+        }
+      });
       return;
     }
 
@@ -161,7 +222,7 @@ const SeasonsAccordion = ({
       return;
     }
 
-    await submitEpisodeMark(seasonNumber, epNum, 'none');
+    submitEpisodeMark(seasonNumber, epNum, 'none');
   };
 
   const handleMarkSeason = async (e, seasonNumber) => {
@@ -171,17 +232,25 @@ const SeasonsAccordion = ({
       return;
     }
     const key = `season:${seasonNumber}`;
-    setBusyKey(key);
-    try {
-      const { data } = await api.post(`/watched/tv/${seriesId}/season/${seasonNumber}`);
-      onWatchedUpdated(data.watched);
-      await refreshWatchlistKeys();
-      showToast({ message: data.message || `Season ${seasonNumber} marked as watched.` });
-    } catch (err) {
-      showToast({ message: err.response?.data?.message || 'Could not mark season as watched.' });
-    } finally {
-      setBusyKey('');
-    }
+    setBusySeasonKeys((prev) => new Set(prev).add(key));
+    triggerBurst(key);
+
+    await enqueueWatchedTask(async () => {
+      try {
+        const { data } = await api.post(`/watched/tv/${seriesId}/season/${seasonNumber}`);
+        onWatchedUpdated(data.watched);
+        refreshWatchlistKeys().catch(() => {});
+        showToast({ message: data.message || `Season ${seasonNumber} marked as watched.` });
+      } catch (err) {
+        showToast({ message: err.response?.data?.message || 'Could not mark season as watched.' });
+      } finally {
+        setBusySeasonKeys((prev) => {
+          const next = new Set(prev);
+          next.delete(key);
+          return next;
+        });
+      }
+    });
   };
 
   if (!seasons || seasons.length === 0) return null;
@@ -230,10 +299,11 @@ const SeasonsAccordion = ({
             (episodes.length === 0 && Boolean(season.airDate) && !isReleasedDate(season.airDate));
           const isSeasonComplete =
             !isSeasonUpcoming && releasedTargetCount > 0 && watchedCount >= releasedTargetCount;
-          const isSeasonBusy = busyKey === `season:${sNum}`;
+          const isSeasonBusy = busySeasonKeys.has(`season:${sNum}`);
+          const seasonBurstTick = burstTicks[`season:${sNum}`] || 0;
 
           return (
-            <div key={season.id || sNum} className="glass-panel overflow-hidden rounded-2xl">
+            <div key={season.id || sNum} className="glass-panel rounded-2xl">
               {/* Season Header Row */}
               <div
                 role="button"
@@ -277,9 +347,11 @@ const SeasonsAccordion = ({
                 <div className="flex items-center gap-2.5 shrink-0">
                   <button
                     type="button"
-                    disabled={Boolean(busyKey) || isSeasonComplete || isSeasonUpcoming}
+                    disabled={isSeasonBusy || isSeasonComplete || isSeasonUpcoming}
                     onClick={(e) => handleMarkSeason(e, sNum)}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                    className={`relative overflow-visible inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-transform duration-100 active:scale-[0.82] ${
+                      seasonBurstTick > 0 ? 'animate-watch-pop' : ''
+                    } ${
                       isSeasonUpcoming
                         ? 'border border-dark-outline-variant/40 bg-dark-surface-container text-dark-on-surface-variant opacity-60 cursor-not-allowed'
                         : isSeasonComplete
@@ -287,6 +359,7 @@ const SeasonsAccordion = ({
                           : 'glass-control text-dark-on-surface hover:border-accent/60'
                     }`}
                   >
+                    <WatchBurst burstKey={seasonBurstTick} />
                     {isSeasonBusy ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : isSeasonUpcoming ? (
@@ -313,7 +386,7 @@ const SeasonsAccordion = ({
 
               {/* Expanded Episodes */}
               {isOpen && (
-                <div className="border-t border-dark-outline-variant/25 divide-y divide-dark-outline-variant/20 bg-black/15">
+                <div className="rounded-b-2xl border-t border-dark-outline-variant/25 divide-y divide-dark-outline-variant/20 bg-black/15">
                   {isLoading ? (
                     <div className="space-y-2 p-4">
                       {Array.from({ length: 4 }).map((_, i) => (
@@ -331,7 +404,7 @@ const SeasonsAccordion = ({
                     episodes.map((ep) => {
                       const isWatched = watchedSet.has(`${sNum}:${ep.episodeNumber}`);
                       const isEpReleased = isReleasedDate(ep.airDate);
-                      const isEpBusy = busyKey === `ep:${sNum}:${ep.episodeNumber}`;
+                      const epBurstTick = burstTicks[`ep:${sNum}:${ep.episodeNumber}`] || 0;
 
                       return (
                         <div
@@ -370,7 +443,7 @@ const SeasonsAccordion = ({
 
                           <button
                             type="button"
-                            disabled={Boolean(busyKey) || (!isWatched && !isEpReleased)}
+                            disabled={!isWatched && !isEpReleased}
                             onClick={() => handleEpisodeClick(sNum, ep)}
                             title={!isWatched && !isEpReleased ? 'Not released yet' : undefined}
                             aria-label={
@@ -380,17 +453,16 @@ const SeasonsAccordion = ({
                                   ? `Unmark S${sNum} E${ep.episodeNumber}`
                                   : `Mark S${sNum} E${ep.episodeNumber} as watched`
                             }
-                            className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition ${
+                            className={`relative overflow-visible inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-transform duration-100 ${
                               !isWatched && !isEpReleased
                                 ? 'border-dark-outline-variant/40 bg-dark-surface-container text-dark-on-surface-variant opacity-45 cursor-not-allowed'
                                 : isWatched
-                                  ? 'border-accent bg-accent text-[#17122b] shadow-sm shadow-accent/30 active:scale-90'
-                                  : 'border-dark-outline-variant/60 bg-dark-surface-container-high text-dark-on-surface-variant hover:border-accent hover:text-accent active:scale-90'
-                            }`}
+                                  ? 'border-accent bg-accent text-[#17122b] shadow-sm shadow-accent/30 active:scale-[0.78]'
+                                  : 'border-dark-outline-variant/60 bg-dark-surface-container-high text-dark-on-surface-variant hover:border-accent hover:text-accent active:scale-[0.78]'
+                            } ${epBurstTick > 0 ? 'animate-watch-pop' : ''}`}
                           >
-                            {isEpBusy ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : !isWatched && !isEpReleased ? (
+                            <WatchBurst burstKey={epBurstTick} />
+                            {!isWatched && !isEpReleased ? (
                               <Clock className="h-3.5 w-3.5" />
                             ) : (
                               <Check className="h-4 w-4" />
@@ -436,7 +508,6 @@ const SeasonsAccordion = ({
               {promptTarget.hasEarlierInSeason && (
                 <button
                   type="button"
-                  disabled={Boolean(busyKey)}
                   onClick={() =>
                     submitEpisodeMark(
                       promptTarget.seasonNumber,
@@ -453,7 +524,6 @@ const SeasonsAccordion = ({
               {promptTarget.hasEarlierSeasons && (
                 <button
                   type="button"
-                  disabled={Boolean(busyKey)}
                   onClick={() =>
                     submitEpisodeMark(
                       promptTarget.seasonNumber,
@@ -469,7 +539,6 @@ const SeasonsAccordion = ({
 
               <button
                 type="button"
-                disabled={Boolean(busyKey)}
                 onClick={() =>
                   submitEpisodeMark(
                     promptTarget.seasonNumber,
@@ -484,7 +553,6 @@ const SeasonsAccordion = ({
 
               <button
                 type="button"
-                disabled={Boolean(busyKey)}
                 onClick={() => setPromptTarget(null)}
                 className="pt-1 text-xs font-medium text-dark-on-surface-variant hover:text-dark-on-surface"
               >

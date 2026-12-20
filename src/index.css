@@ -130,6 +130,21 @@ html.light {
   box-shadow: inset 0 1px 1px var(--glass-highlight), 0 20px 48px var(--glass-shadow);
 }
 
+/* Lighter blur radii on phones to reduce GPU memory & compositor lag */
+@media (max-width: 767px) {
+  .glass-header,
+  .glass-dock {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .glass-control,
+  .glass-panel {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+}
+
 html.theme-animating,
 html.theme-animating * {
   transition:
@@ -154,4 +169,75 @@ html.theme-animating * {
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+@keyframes watch-pop-release {
+  0% {
+    transform: scale(0.78);
+  }
+  55% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes watch-burst-ring {
+  0% {
+    transform: translate(-50%, -50%) scale(0.55);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.75);
+    opacity: 0;
+  }
+}
+
+@keyframes watch-burst-particle {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 1;
+  }
+  65% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0);
+    opacity: 0;
+  }
+}
+
+.animate-watch-pop {
+  animation: watch-pop-release 320ms cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+.watch-burst-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  border: 2px solid #9d8cff;
+  animation: watch-burst-ring 460ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.watch-burst-sparkle,
+.watch-burst-bubble {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 9999px;
+  animation: watch-burst-particle 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.watch-burst-sparkle {
+  background-color: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.watch-burst-bubble {
+  border: 1.5px solid currentColor;
+  background-color: transparent;
 }

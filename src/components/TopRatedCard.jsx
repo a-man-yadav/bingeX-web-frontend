@@ -40,7 +40,8 @@ const TopRatedCard = ({ item, rank }) => {
               src={item.poster}
               alt={item.name}
               loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105 will-change-transform"
+              decoding="async"
+              className="h-full w-full object-cover transition-transform duration-300 ease-out sm:group-hover:scale-105"
             />
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-dark-surface-container-high text-dark-on-surface-variant p-3 text-center">
@@ -52,7 +53,7 @@ const TopRatedCard = ({ item, rank }) => {
           )}
 
           {/* Movie / Series tablet */}
-          <span className="absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 rounded-md bg-black/70 backdrop-blur-md border border-white/15 text-[11px] font-medium text-white">
+          <span className="absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 rounded-md bg-black/80 border border-white/15 text-[11px] font-medium text-white">
             {typeLabel}
           </span>
         </div>

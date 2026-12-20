@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Bookmark,
   Compass,
@@ -14,6 +14,8 @@ import {
 import api from '../utils/api';
 import { useAuth } from '../context/useAuth';
 import { useToast } from '../context/useToast';
+import { useUrlPage } from '../utils/useUrlPage';
+import NotFound from './NotFound';
 import PlaylistCard from '../components/PlaylistCard';
 import PlaylistFormModal from '../components/PlaylistFormModal';
 
@@ -32,20 +34,20 @@ const SORT_OPTIONS = [
 
 const YourLists = () => {
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
   const { user, loading: authLoading } = useAuth();
   const { showLoginPrompt } = useToast();
+  const { page, rawPage, isInvalidPage, setUrlPage, searchParams } = useUrlPage();
 
   const urlTag = (searchParams.get('tag') || '').trim().toLowerCase();
   const [userTabChoice, setUserTabChoice] = useState(null);
-  const activeTab = userTabChoice || (urlTag ? 'discover' : user ? 'mine' : 'discover');
+  const activeTab =
+    userTabChoice || (urlTag || rawPage !== null ? 'discover' : user ? 'mine' : 'discover');
 
   const [myVisibility, setMyVisibility] = useState('all');
   const [searchInput, setSearchInput] = useState('');
   const [appliedQuery, setAppliedQuery] = useState('');
   const [activeTag, setActiveTag] = useState(urlTag);
   const [sortBy, setSortBy] = useState('popular');
-  const [page, setPage] = useState(1);
 
   const [playlists, setPlaylists] = useState([]);
   const [totalPages, setTotalPages] = useState(1);
@@ -61,6 +63,7 @@ const YourLists = () => {
   useEffect(() => {
     if (authLoading) return undefined;
     if (isProtectedTab && !userId) return undefined;
+    if (activeTab === 'discover' && isInvalidPage) return undefined;
 
     let active = true;
 
@@ -118,6 +121,7 @@ const YourLists = () => {
     activeTag,
     sortBy,
     page,
+    isInvalidPage,
     reloadTick,
   ]);
 
@@ -129,7 +133,7 @@ const YourLists = () => {
     setError('');
     setLoading(!(nextTab !== 'discover' && !userId));
     setUserTabChoice(nextTab);
-    setPage(1);
+    setUrlPage(1);
   };
 
   const handleCreateClick = () => {
@@ -143,7 +147,7 @@ const YourLists = () => {
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     setLoading(true);
-    setPage(1);
+    setUrlPage(1);
     setAppliedQuery(searchInput.trim());
   };
 
@@ -151,18 +155,35 @@ const YourLists = () => {
     const clean = tag.trim().toLowerCase();
     setActiveTag(clean);
     setUserTabChoice('discover');
-    setSearchParams(clean ? { tag: clean } : {});
-    setPage(1);
+    setUrlPage(1, (next) => {
+      if (clean) next.set('tag', clean);
+      else next.delete('tag');
+    });
     setLoading(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const clearTag = () => {
     setActiveTag('');
-    setSearchParams({});
-    setPage(1);
+    setUrlPage(1, (next) => next.delete('tag'));
     setLoading(true);
   };
+
+  const isOutOfRange =
+    activeTab === 'discover' &&
+    (isInvalidPage || (!loading && !error && page > totalPages));
+  if (isOutOfRange) {
+    return (
+      <NotFound
+        subtitle={`Page "${rawPage}" is out of range for public playlists (max page: ${totalPages}).`}
+        resetLabel="Go to Page 1"
+        onReset={() => {
+          setLoading(true);
+          setUrlPage(1);
+        }}
+      />
+    );
+  }
 
   const visiblePlaylists = isBlockedGuest ? [] : playlists;
 
@@ -267,7 +288,7 @@ const YourLists = () => {
                   onClick={() => {
                     setSearchInput('');
                     setAppliedQuery('');
-                    setPage(1);
+                    setUrlPage(1);
                     setLoading(true);
                   }}
                   aria-label="Clear search"
@@ -289,7 +310,7 @@ const YourLists = () => {
               value={sortBy}
               onChange={(e) => {
                 setSortBy(e.target.value);
-                setPage(1);
+                setUrlPage(1);
                 setLoading(true);
               }}
               className="rounded-full border border-dark-outline-variant/40 bg-dark-surface-container px-4 py-2 text-xs sm:text-sm font-medium text-dark-on-surface outline-none focus:border-accent"
@@ -416,7 +437,7 @@ const YourLists = () => {
                     type="button"
                     onClick={() => {
                       setLoading(true);
-                      setPage(pageNum);
+                      setUrlPage(pageNum);
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
                     className={`inline-flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold font-mono transition ${

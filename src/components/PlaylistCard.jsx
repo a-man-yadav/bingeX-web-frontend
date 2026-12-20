@@ -58,10 +58,10 @@ const PlaylistCard = ({ playlist, onTagClick }) => {
         {/* Visibility + Cloned Pills */}
         <div className="absolute left-3 top-3 flex items-center gap-1.5">
           <span
-            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium backdrop-blur-md ${
+            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
               isPublic
-                ? 'border-white/20 bg-black/65 text-white'
-                : 'border-accent/45 bg-black/75 text-accent'
+                ? 'border-white/20 bg-black/75 text-white'
+                : 'border-accent/45 bg-black/80 text-accent'
             }`}
           >
             {isPublic ? <Globe className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
@@ -69,7 +69,7 @@ const PlaylistCard = ({ playlist, onTagClick }) => {
           </span>
 
           {playlist.clonedFrom && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/65 px-2 py-0.5 text-[10px] font-medium text-white/90 backdrop-blur-md">
+            <span className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/75 px-2 py-0.5 text-[10px] font-medium text-white/90">
               <Copy className="h-2.5 w-2.5" />
               Cloned
             </span>
@@ -77,7 +77,7 @@ const PlaylistCard = ({ playlist, onTagClick }) => {
         </div>
 
         {/* Item Count */}
-        <span className="absolute bottom-2.5 right-3 rounded-full border border-white/15 bg-black/70 px-2.5 py-0.5 text-[11px] font-mono text-white backdrop-blur-md">
+        <span className="absolute bottom-2.5 right-3 rounded-full border border-white/15 bg-black/80 px-2.5 py-0.5 text-[11px] font-mono text-white">
           {playlist.itemsCount || 0} {playlist.itemsCount === 1 ? 'title' : 'titles'}
         </span>
       </Link>

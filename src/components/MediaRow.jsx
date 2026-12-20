@@ -60,7 +60,7 @@ const MediaRow = ({
     (async () => {
       try {
         const parsedParams = JSON.parse(serializedParams);
-        const randomPage = randomize ? Math.floor(Math.random() * 4) + 1 : parsedParams.page;
+        const randomPage = randomize ? Math.floor(Math.random() * 2) + 1 : parsedParams.page;
         const queryParams = randomize ? { ...parsedParams, page: randomPage } : parsedParams;
 
         let { data } = await api.get(endpoint, { params: queryParams });
@@ -104,7 +104,11 @@ const MediaRow = ({
   };
 
   return (
-    <section ref={sectionRef} className="space-y-4">
+    <section
+      ref={sectionRef}
+      style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 340px' }}
+      className="space-y-4"
+    >
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-dark-on-surface">
           {title}

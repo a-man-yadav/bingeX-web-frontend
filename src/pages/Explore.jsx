@@ -11,17 +11,18 @@ const SEARCH_TABS = [
   { id: 'all', label: 'All' },
   { id: 'movie', label: 'Movies' },
   { id: 'tv', label: 'Series' },
+  { id: 'person', label: 'People' },
   { id: 'playlist', label: 'Playlists' },
 ];
 
 const GENRE_ROWS = [
-  { title: 'Top in Action', params: { mediaType: 'movie', genre: 28, minRating: 7.5 } },
-  { title: 'Superhero Picks', params: { mediaType: 'movie', keyword: 9715, minRating: 7.5 } },
-  { title: 'Chilling Horror', params: { mediaType: 'movie', genre: 27, minRating: 7.5 } },
-  { title: 'Mind-Bending Sci-Fi', params: { mediaType: 'movie', genre: 878, minRating: 7.5 } },
-  { title: 'Feel-Good Comedy', params: { mediaType: 'all', genre: 35, minRating: 7.5 } },
-  { title: 'Top Sitcoms', params: { mediaType: 'tv', keyword: 193171, minRating: 7.5 } },
-  { title: 'Top in Animation', params: { mediaType: 'all', genre: 16, minRating: 7.5 } },
+  { title: 'Top in Action', params: { mediaType: 'movie', genre: 28, minRating: 7.0, minVotes: 1500 } },
+  { title: 'Superhero Picks', params: { mediaType: 'movie', keyword: 9715, minRating: 6.8, minVotes: 1500 } },
+  { title: 'Chilling Horror', params: { mediaType: 'movie', genre: 27, minRating: 6.8, minVotes: 1000 } },
+  { title: 'Mind-Bending Sci-Fi', params: { mediaType: 'movie', genre: 878, minRating: 7.2, minVotes: 1500 } },
+  { title: 'Feel-Good Comedy', params: { mediaType: 'all', genre: 35, minRating: 7.2, minVotes: 800 } },
+  { title: 'Top Sitcoms', params: { mediaType: 'tv', keyword: 193171, minRating: 7.4, minVotes: 250 } },
+  { title: 'Top in Animation', params: { mediaType: 'all', genre: 16, minRating: 7.4, minVotes: 800 } },
 ];
 
 const Explore = () => {
@@ -36,6 +37,7 @@ const Explore = () => {
   const [results, setResults] = useState([]);
   const [people, setPeople] = useState([]);
   const [playlistResults, setPlaylistResults] = useState([]);
+  const [searchMeta, setSearchMeta] = useState({ matchedGenre: null, correctedQuery: null });
   const [resultsLoading, setResultsLoading] = useState(false);
   const [resultsError, setResultsError] = useState('');
 
@@ -104,10 +106,15 @@ const Explore = () => {
           if (mediaOutcome.status === 'fulfilled') {
             setResults(mediaOutcome.value.data.results || []);
             setPeople(mediaOutcome.value.data.people || []);
+            setSearchMeta({
+              matchedGenre: mediaOutcome.value.data.matchedGenre || null,
+              correctedQuery: mediaOutcome.value.data.correctedQuery || null,
+            });
             setResultsError('');
           } else {
             setResults([]);
             setPeople([]);
+            setSearchMeta({ matchedGenre: null, correctedQuery: null });
             setResultsError(
               mediaOutcome.reason?.response?.data?.message || 'Unable to load search results.'
             );
@@ -133,6 +140,7 @@ const Explore = () => {
             setResults(data.results || []);
             setPeople([]);
             setPlaylistResults([]);
+            setSearchMeta({ matchedGenre: null, correctedQuery: null });
             setResultsError('');
           }
         }
@@ -185,13 +193,29 @@ const Explore = () => {
       {isFilteringOrSearching ? (
         <section className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-dark-on-surface">
-              {searchQuery ? `Results for "${searchQuery}"` : 'Filtered Results'}
-            </h1>
+            <div className="space-y-1">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-dark-on-surface">
+                {searchQuery ? `Results for "${searchQuery}"` : 'Filtered Results'}
+              </h1>
+              {searchQuery && !resultsLoading && (searchMeta.matchedGenre || searchMeta.correctedQuery) && (
+                <p className="text-xs text-dark-on-surface-variant">
+                  {searchMeta.matchedGenre ? (
+                    <>
+                      Showing popular <span className="font-semibold text-accent">{searchMeta.matchedGenre}</span> titles
+                    </>
+                  ) : (
+                    <>
+                      Showing closest matches for{' '}
+                      <span className="font-semibold text-accent">&ldquo;{searchMeta.correctedQuery}&rdquo;</span>
+                    </>
+                  )}
+                </p>
+              )}
+            </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
               {searchQuery && (
-                <div className="glass-panel inline-flex items-center rounded-full p-1 gap-0.5">
+                <div className="glass-panel inline-flex flex-wrap items-center rounded-full p-1 gap-0.5">
                   {SEARCH_TABS.map((tab) => {
                     const isActive = searchType === tab.id;
                     const count =
@@ -201,7 +225,9 @@ const Explore = () => {
                           ? movieCount
                           : tab.id === 'tv'
                             ? seriesCount
-                            : playlistResults.length;
+                            : tab.id === 'person'
+                              ? people.length
+                              : playlistResults.length;
 
                     return (
                       <button
@@ -243,7 +269,7 @@ const Explore = () => {
             </div>
           </div>
 
-          {searchType !== 'playlist' && people.length > 0 && (
+          {searchType !== 'playlist' && searchType !== 'person' && people.length > 0 && (
             <div className="space-y-2">
               <p className="text-xs font-semibold uppercase tracking-wider text-dark-on-surface-variant">
                 People
@@ -282,6 +308,52 @@ const Explore = () => {
                 />
               ))}
             </div>
+          ) : searchType === 'person' ? (
+            people.length === 0 ? (
+              <div className="rounded-2xl bg-dark-surface-container border border-dark-outline-variant/40 p-8 text-center text-sm text-dark-on-surface-variant">
+                No matching actors or creators found for &ldquo;{searchQuery}&rdquo;.
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
+                {people.map((person) => (
+                  <Link
+                    key={person.id}
+                    to={`/person/${person.id}`}
+                    className="glass-panel group flex flex-col items-center rounded-2xl p-5 text-center transition hover:border-accent/60"
+                  >
+                    <div className="h-24 w-24 overflow-hidden rounded-full border-2 border-dark-outline-variant/50 bg-dark-surface-container-high shadow-md transition-transform group-hover:scale-105 group-hover:border-accent">
+                      {person.profile ? (
+                        <img
+                          src={person.profile}
+                          alt={person.name}
+                          loading="lazy"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-dark-on-surface-variant">
+                          <span className="material-symbols-outlined text-[32px] opacity-70">
+                            person
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    <h3 className="mt-3 text-sm font-bold text-dark-on-surface line-clamp-1 group-hover:text-accent transition-colors">
+                      {person.name}
+                    </h3>
+                    {person.knownForDepartment && (
+                      <p className="mt-0.5 text-[11px] font-medium text-accent">
+                        {person.knownForDepartment}
+                      </p>
+                    )}
+                    {person.knownFor?.length > 0 && (
+                      <p className="mt-1.5 text-[11px] text-dark-on-surface-variant line-clamp-2">
+                        {person.knownFor.map((k) => k.name).join(' · ')}
+                      </p>
+                    )}
+                  </Link>
+                ))}
+              </div>
+            )
           ) : searchType === 'playlist' ? (
             playlistResults.length === 0 ? (
               <div className="rounded-2xl bg-dark-surface-container border border-dark-outline-variant/40 p-8 text-center text-sm text-dark-on-surface-variant">
@@ -369,7 +441,7 @@ const Explore = () => {
               title={row.title}
               endpoint="/tmdb/discover"
               params={row.params}
-              limit={20}
+              limit={12}
               randomize
               lazy
             />

@@ -4,6 +4,8 @@ import { Bookmark, ChevronLeft, ChevronRight, Film, Tv } from 'lucide-react';
 import api from '../utils/api';
 import { useAuth } from '../context/useAuth';
 import { useToast } from '../context/useToast';
+import { useUrlPage } from '../utils/useUrlPage';
+import NotFound from './NotFound';
 import Card from '../components/Card';
 
 const PAGE_LIMIT = 20;
@@ -16,10 +18,11 @@ const TABS = [
 const Watchlist = () => {
   const { user, addWatchlistItem } = useAuth();
   const { showToast } = useToast();
+  const { page, rawPage, isInvalidPage, setUrlPage, searchParams } = useUrlPage();
 
-  const [activeTab, setActiveTab] = useState('movie');
+  const tabParam = searchParams.get('tab');
+  const activeTab = tabParam === 'tv' ? 'tv' : 'movie';
   const [items, setItems] = useState([]);
-  const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [counts, setCounts] = useState({ movie: 0, tv: 0 });
   const [loading, setLoading] = useState(true);
@@ -29,7 +32,7 @@ const Watchlist = () => {
   const userId = user?.id || user?._id || '';
 
   useEffect(() => {
-    if (!userId) return undefined;
+    if (!userId || isInvalidPage) return undefined;
     let active = true;
 
     (async () => {
@@ -65,18 +68,20 @@ const Watchlist = () => {
     return () => {
       active = false;
     };
-  }, [userId, activeTab, page, reloadTick]);
+  }, [userId, activeTab, page, isInvalidPage, reloadTick]);
 
   const handleTabSwitch = (nextTab) => {
     if (nextTab === activeTab) return;
     setLoading(true);
-    setPage(1);
-    setActiveTab(nextTab);
+    setUrlPage(1, (next) => {
+      if (nextTab === 'tv') next.set('tab', 'tv');
+      else next.delete('tab');
+    });
   };
 
   const handlePageChange = (nextPage) => {
     setLoading(true);
-    setPage(nextPage);
+    setUrlPage(nextPage);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -96,7 +101,7 @@ const Watchlist = () => {
     });
     if (items.length === 1 && page > 1) {
       setLoading(true);
-      setPage((prev) => prev - 1);
+      setUrlPage(page - 1);
       return;
     }
     setItems((prev) => prev.filter((entry) => !(entry.tmdbId === id && entry.mediaType === mediaType)));
@@ -105,6 +110,20 @@ const Watchlist = () => {
       [mediaType]: Math.max(0, (prev[mediaType] || 0) - 1),
     }));
   };
+
+  const isOutOfRange = isInvalidPage || (!loading && !error && page > totalPages);
+  if (isOutOfRange) {
+    return (
+      <NotFound
+        subtitle={`Page "${rawPage}" is out of range for your watchlist (max page: ${totalPages}).`}
+        resetLabel="Go to Page 1"
+        onReset={() => {
+          setLoading(true);
+          setUrlPage(1);
+        }}
+      />
+    );
+  }
 
   const currentTabConfig = TABS.find((t) => t.id === activeTab) || TABS[0];
 

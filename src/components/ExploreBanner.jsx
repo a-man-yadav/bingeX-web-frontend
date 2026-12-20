@@ -21,11 +21,13 @@ const ExploreBanner = ({ items = [], loading = false, error = '', onRetry }) => 
   const activeSlide = slides[safeIndex];
   const activeKey = activeSlide ? `${activeSlide.mediaType}:${activeSlide.id}` : '';
 
-  // Auto-advance carousel
+  // Auto-advance carousel (pauses when tab is hidden)
   useEffect(() => {
     if (slides.length <= 1 || isPaused) return undefined;
     const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % slides.length);
+      if (!document.hidden) {
+        setActiveIndex((prev) => (prev + 1) % slides.length);
+      }
     }, AUTO_PLAY_MS);
     return () => window.clearInterval(timer);
   }, [slides.length, isPaused]);
@@ -148,7 +150,8 @@ const ExploreBanner = ({ items = [], loading = false, error = '', onRetry }) => 
             key={activeKey}
             src={imageSrc}
             alt={activeSlide.name}
-            className="absolute inset-0 h-full w-full object-cover object-center will-change-transform"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover object-center"
           />
         )}
 
