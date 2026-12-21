@@ -6,7 +6,7 @@ import { useAuth } from '../context/useAuth';
 import { useToast } from '../context/useToast';
 
 const ContinueWatchingRow = ({ onMarked, limit = 3 }) => {
-  const { user, refreshWatchlistKeys } = useAuth();
+  const { user, refreshWatchlistKeys, refreshSeriesProgress } = useAuth();
   const { showToast } = useToast();
   const trackRef = useRef(null);
 
@@ -56,6 +56,7 @@ const ContinueWatchingRow = ({ onMarked, limit = 3 }) => {
       await Promise.all([
         fetchContinueWatching().then((list) => setItems(list)),
         refreshWatchlistKeys(),
+        refreshSeriesProgress(),
       ]);
       onMarked?.();
     } catch (err) {

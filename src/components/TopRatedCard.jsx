@@ -1,6 +1,10 @@
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/useAuth';
+import SeriesProgressBar from './SeriesProgressBar';
 
 const TopRatedCard = ({ item, rank }) => {
+  const { user, getSeriesProgress } = useAuth();
+
   if (!item) return null;
 
   const id = item.tmdbId || item.id;
@@ -10,6 +14,7 @@ const TopRatedCard = ({ item, rank }) => {
   const rating = item.rating ?? item.tmdbRating ?? 0;
   const formattedRating = rating > 0 ? Number(rating).toFixed(1) : null;
   const isTwoDigits = Number(displayRank) >= 10;
+  const seriesProgress = user && mediaType === 'tv' ? getSeriesProgress(id) : null;
 
   return (
     <Link
@@ -56,6 +61,9 @@ const TopRatedCard = ({ item, rank }) => {
           <span className="absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 rounded-md bg-black/80 border border-white/15 text-[11px] font-medium text-white">
             {typeLabel}
           </span>
+
+          {/* Slim bottom progress bar for tracked series */}
+          <SeriesProgressBar progress={seriesProgress} />
         </div>
 
         {/* Bottom Info */}

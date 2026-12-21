@@ -43,9 +43,9 @@ const ForgotPassword = () => {
       await api.post('/auth/forgot-password', { email: trimmed });
       setStep(2);
       setCooldown(60);
-      showToast({ message: `Reset code sent to ${trimmed}` });
+      showToast({ message: 'If an account exists for that email, a reset code has been sent.' });
     } catch (err) {
-      setError(err.response?.data?.message || 'Could not send reset code.');
+      setError(err.response?.data?.message || 'Could not process reset request.');
     } finally {
       setLoading(false);
     }

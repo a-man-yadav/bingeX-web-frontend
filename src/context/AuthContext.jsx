@@ -6,6 +6,7 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [watchlistKeys, setWatchlistKeys] = useState(() => new Set());
+  const [seriesProgress, setSeriesProgress] = useState({});
   const [togglingKeys, setTogglingKeys] = useState(() => new Set());
 
   const loadWatchlistKeys = useCallback(async () => {
@@ -17,25 +18,36 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
+  const loadSeriesProgress = useCallback(async () => {
+    try {
+      const { data } = await api.get('/watched/progress');
+      setSeriesProgress(data.progress || {});
+    } catch {
+      setSeriesProgress({});
+    }
+  }, []);
+
   const refreshUser = useCallback(async () => {
     try {
       const { data } = await api.get('/auth/me');
       const nextUser = data.user || null;
       setUser(nextUser);
       if (nextUser) {
-        await loadWatchlistKeys();
+        await Promise.all([loadWatchlistKeys(), loadSeriesProgress()]);
       } else {
         setWatchlistKeys(new Set());
+        setSeriesProgress({});
       }
       return nextUser;
     } catch {
       setUser(null);
       setWatchlistKeys(new Set());
+      setSeriesProgress({});
       return null;
     } finally {
       setLoading(false);
     }
-  }, [loadWatchlistKeys]);
+  }, [loadWatchlistKeys, loadSeriesProgress]);
 
   useEffect(() => {
     let active = true;
@@ -47,17 +59,26 @@ export const AuthProvider = ({ children }) => {
         if (!active) return;
         setUser(nextUser);
         if (nextUser) {
-          try {
-            const wl = await api.get('/watchlist/ids');
-            if (active) setWatchlistKeys(new Set(wl.data.keys || []));
-          } catch {
-            if (active) setWatchlistKeys(new Set());
-          }
+          const [wlRes, progressRes] = await Promise.allSettled([
+            api.get('/watchlist/ids'),
+            api.get('/watched/progress'),
+          ]);
+          if (!active) return;
+          setWatchlistKeys(
+            wlRes.status === 'fulfilled' ? new Set(wlRes.value.data.keys || []) : new Set()
+          );
+          setSeriesProgress(
+            progressRes.status === 'fulfilled' ? progressRes.value.data.progress || {} : {}
+          );
+        } else {
+          setWatchlistKeys(new Set());
+          setSeriesProgress({});
         }
       } catch {
         if (active) {
           setUser(null);
           setWatchlistKeys(new Set());
+          setSeriesProgress({});
         }
       } finally {
         if (active) setLoading(false);
@@ -75,7 +96,48 @@ export const AuthProvider = ({ children }) => {
     } finally {
       setUser(null);
       setWatchlistKeys(new Set());
+      setSeriesProgress({});
     }
+  }, []);
+
+  const getSeriesProgress = useCallback(
+    (tmdbId) => seriesProgress[String(tmdbId)] || null,
+    [seriesProgress]
+  );
+
+  const updateSeriesProgress = useCallback((tmdbId, watchedDoc, fallbackTotalEpisodes = 0) => {
+    const key = String(tmdbId);
+    const watchedCount = watchedDoc?.watchedEpisodes?.length || 0;
+    setSeriesProgress((prev) => {
+      if (!watchedDoc || watchedCount === 0) {
+        if (!prev[key]) return prev;
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      }
+      const totalEpisodes =
+        Number(watchedDoc.totalEpisodes) ||
+        Number(fallbackTotalEpisodes) ||
+        prev[key]?.totalEpisodes ||
+        0;
+      const isCompleted =
+        Boolean(watchedDoc.isCompleted) ||
+        (totalEpisodes > 0 && watchedCount >= totalEpisodes);
+      return {
+        ...prev,
+        [key]: { watchedCount, totalEpisodes, isCompleted },
+      };
+    });
+  }, []);
+
+  const removeSeriesProgress = useCallback((tmdbId) => {
+    const key = String(tmdbId);
+    setSeriesProgress((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
   }, []);
 
   const isInWatchlist = useCallback(
@@ -149,6 +211,10 @@ export const AuthProvider = ({ children }) => {
         addWatchlistItem,
         removeWatchlistItem,
         refreshWatchlistKeys: loadWatchlistKeys,
+        getSeriesProgress,
+        updateSeriesProgress,
+        removeSeriesProgress,
+        refreshSeriesProgress: loadSeriesProgress,
       }}
     >
       {children}

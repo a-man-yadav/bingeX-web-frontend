@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import { useToast } from '../context/useToast';
+import SeriesProgressBar from './SeriesProgressBar';
 
 const Card = ({ item, showWatchlist = true, onWatchlistChange }) => {
   const {
@@ -9,6 +10,7 @@ const Card = ({ item, showWatchlist = true, onWatchlistChange }) => {
     isTogglingWatchlist,
     toggleWatchlist,
     addWatchlistItem,
+    getSeriesProgress,
   } = useAuth();
   const { showLoginPrompt, showToast } = useToast();
 
@@ -19,6 +21,19 @@ const Card = ({ item, showWatchlist = true, onWatchlistChange }) => {
   const typeLabel = mediaType === 'tv' ? 'Series' : 'Movie';
   const rating = item.rating ?? item.tmdbRating ?? 0;
   const formattedRating = rating > 0 ? Number(rating).toFixed(1) : null;
+
+  const contextProgress = user && mediaType === 'tv' ? getSeriesProgress(id) : null;
+  const itemWatchedCount = item.watchedEpisodes?.length || 0;
+  const seriesProgress =
+    mediaType === 'tv'
+      ? itemWatchedCount > 0
+        ? {
+            watchedCount: itemWatchedCount,
+            totalEpisodes: item.totalEpisodes || contextProgress?.totalEpisodes || 0,
+            isCompleted: Boolean(item.isCompleted || contextProgress?.isCompleted),
+          }
+        : contextProgress
+      : null;
 
   const isSaved = Boolean(user && isInWatchlist(mediaType, id));
   const isToggling = isTogglingWatchlist(mediaType, id);
@@ -108,10 +123,13 @@ const Card = ({ item, showWatchlist = true, onWatchlistChange }) => {
 
         {/* Optional rank pill (for Top 250 grid) */}
         {item.rank !== undefined && (
-          <span className="absolute bottom-2.5 left-2.5 z-10 px-2 py-0.5 rounded-md bg-accent/90 text-[#17122b] text-[11px] font-bold font-mono">
+          <span className="absolute bottom-3 left-2.5 z-10 px-2 py-0.5 rounded-md bg-accent/90 text-[#17122b] text-[11px] font-bold font-mono">
             #{item.rank}
           </span>
         )}
+
+        {/* Slim bottom progress bar for tracked series */}
+        <SeriesProgressBar progress={seriesProgress} />
       </div>
 
       {/* Bottom Info */}

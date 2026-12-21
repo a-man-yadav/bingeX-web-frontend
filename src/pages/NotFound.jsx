@@ -9,7 +9,7 @@ const PADDLE_W = 96;
 const PADDLE_H = 10;
 const PADDLE_Y = LOGICAL_H - 28;
 const BALL_R = 4;
-const BASE_SPEED = 4.4;
+const BASE_SPEED = 4;
 const BEST_SCORE_KEY = 'bingex-404-best';
 
 // Pixel-art sad face (13 cols x 10 rows)

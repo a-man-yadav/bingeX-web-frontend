@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
 import api from '../utils/api';
+import { useAuth } from '../context/useAuth';
 import { useToast } from '../context/useToast';
 import { useUrlPage } from '../utils/useUrlPage';
 import NotFound from '../pages/NotFound';
@@ -10,6 +11,7 @@ import Card from './Card';
 const PAGE_LIMIT = 20;
 
 const WatchedHistoryView = ({ mediaType, title, emptyMessage }) => {
+  const { removeSeriesProgress } = useAuth();
   const { showToast } = useToast();
   const { page, rawPage, isInvalidPage, setUrlPage } = useUrlPage();
 
@@ -60,6 +62,9 @@ const WatchedHistoryView = ({ mediaType, title, emptyMessage }) => {
     setRemovingKey(key);
     try {
       await api.delete(`/watched/${item.mediaType}/${item.tmdbId}`);
+      if (item.mediaType === 'tv') {
+        removeSeriesProgress(item.tmdbId);
+      }
       showToast({ message: `Removed "${item.name}" from watched history.` });
       if (items.length === 1 && page > 1) {
         setLoading(true);

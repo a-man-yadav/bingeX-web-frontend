@@ -28,7 +28,7 @@ const SeasonsAccordion = ({
   watchedDoc,
   onWatchedUpdated,
 }) => {
-  const { user, refreshWatchlistKeys } = useAuth();
+  const { user, refreshWatchlistKeys, updateSeriesProgress } = useAuth();
   const { showToast, showLoginPrompt } = useToast();
 
   const [openSeasons, setOpenSeasons] = useState(() => new Set());
@@ -124,6 +124,7 @@ const SeasonsAccordion = ({
           { includePrevious }
         );
         onWatchedUpdated(data.watched);
+        updateSeriesProgress(seriesId, data.watched, totalEpisodes);
         refreshWatchlistKeys().catch(() => {});
         if (includePrevious !== 'none') {
           showToast({ message: data.message || 'Episodes marked as watched.' });
@@ -176,6 +177,7 @@ const SeasonsAccordion = ({
             `/watched/tv/${seriesId}/season/${seasonNumber}/episode/${epNum}`
           );
           onWatchedUpdated(data.watched ?? null);
+          updateSeriesProgress(seriesId, data.watched ?? null, totalEpisodes);
         } catch (err) {
           showToast({ message: err.response?.data?.message || 'Could not update episode.' });
         } finally {
@@ -239,6 +241,7 @@ const SeasonsAccordion = ({
       try {
         const { data } = await api.post(`/watched/tv/${seriesId}/season/${seasonNumber}`);
         onWatchedUpdated(data.watched);
+        updateSeriesProgress(seriesId, data.watched, totalEpisodes);
         refreshWatchlistKeys().catch(() => {});
         showToast({ message: data.message || `Season ${seasonNumber} marked as watched.` });
       } catch (err) {
