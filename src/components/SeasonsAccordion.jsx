@@ -28,7 +28,7 @@ const SeasonsAccordion = ({
   watchedDoc,
   onWatchedUpdated,
 }) => {
-  const { user, refreshWatchlistKeys, updateSeriesProgress } = useAuth();
+  const { user, isInWatchlist, refreshWatchlistKeys, updateSeriesProgress } = useAuth();
   const { showToast, showLoginPrompt } = useToast();
 
   const [openSeasons, setOpenSeasons] = useState(() => new Set());
@@ -125,7 +125,9 @@ const SeasonsAccordion = ({
         );
         onWatchedUpdated(data.watched);
         updateSeriesProgress(seriesId, data.watched, totalEpisodes);
-        refreshWatchlistKeys().catch(() => {});
+        if (isInWatchlist('tv', seriesId)) {
+          refreshWatchlistKeys().catch(() => {});
+        }
         if (includePrevious !== 'none') {
           showToast({ message: data.message || 'Episodes marked as watched.' });
         }
@@ -242,7 +244,9 @@ const SeasonsAccordion = ({
         const { data } = await api.post(`/watched/tv/${seriesId}/season/${seasonNumber}`);
         onWatchedUpdated(data.watched);
         updateSeriesProgress(seriesId, data.watched, totalEpisodes);
-        refreshWatchlistKeys().catch(() => {});
+        if (isInWatchlist('tv', seriesId)) {
+          refreshWatchlistKeys().catch(() => {});
+        }
         showToast({ message: data.message || `Season ${seasonNumber} marked as watched.` });
       } catch (err) {
         showToast({ message: err.response?.data?.message || 'Could not mark season as watched.' });
