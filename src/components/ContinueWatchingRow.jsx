@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Loader2, Play, Tv } from 'lucide-react';
+import { Loader2, Play, Tv } from 'lucide-react';
 import api from '../utils/api';
 import { useAuth } from '../context/useAuth';
 import { useToast } from '../context/useToast';
+import WatchedCheckMorph from './WatchedCheckMorph';
 
 const ContinueWatchingRow = ({ onMarked, limit = 3 }) => {
   const { user, refreshWatchlistKeys, refreshSeriesProgress } = useAuth();
@@ -81,7 +82,7 @@ const ContinueWatchingRow = ({ onMarked, limit = 3 }) => {
         <div className="flex items-center gap-2">
           <Play className="h-5 w-5 fill-accent text-accent" />
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-dark-on-surface">
-            Continue Watching
+            Continue
           </h2>
         </div>
       </div>
@@ -171,14 +172,16 @@ const ContinueWatchingRow = ({ onMarked, limit = 3 }) => {
                   type="button"
                   disabled={Boolean(busyId)}
                   onClick={() => handleMarkNextEpisode(item)}
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-accent/18 border border-accent/40 py-2 text-xs font-semibold text-accent transition hover:bg-accent hover:text-[#17122b] active:scale-[0.98] disabled:opacity-60"
+                  className="glass-pill-accent inline-flex w-full items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-semibold text-accent transition hover:brightness-110 hover:cursor-pointer active:scale-[0.97] disabled:opacity-60"
                 >
                   {isBusy ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <Loader2 className="relative z-10 h-3.5 w-3.5 animate-spin" />
                   ) : (
-                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    <WatchedCheckMorph checked={false} sizeClass="h-3.5 w-3.5" />
                   )}
-                  {isBusy ? 'Updating...' : `Mark S${next.seasonNumber} E${next.episodeNumber}`}
+                  <span className="relative z-10">
+                    {isBusy ? 'Updating...' : `Mark S${next.seasonNumber} E${next.episodeNumber}`}
+                  </span>
                 </button>
               </div>
             );

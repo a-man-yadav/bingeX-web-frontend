@@ -167,6 +167,16 @@ const Profile = () => {
           onSaved={handleProfileSaved}
         />
       )}
+
+      <footer className="pt-2 pb-4 text-center text-xs text-dark-on-surface-variant">
+        <Link to="/privacy" className="font-medium text-accent hover:underline">
+          Privacy Policy
+        </Link>
+        <span className="mx-2 opacity-50" aria-hidden="true">
+          ·
+        </span>
+        <span className="opacity-75">Metadata powered by TMDB &amp; OMDb</span>
+      </footer>
     </main>
   );
 };

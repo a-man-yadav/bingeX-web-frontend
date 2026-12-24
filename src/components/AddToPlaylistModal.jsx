@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Check, Globe, ListPlus, Loader2, Lock, Plus, X } from 'lucide-react';
+import { Globe, ListPlus, Loader2, Lock, Plus, X } from 'lucide-react';
 import api from '../utils/api';
 import { useToast } from '../context/useToast';
+import MorphSymbol from './MorphSymbol';
 
 const AddToPlaylistModal = ({ mediaType, tmdbId, title, onClose }) => {
   const { showToast } = useToast();
@@ -216,16 +217,14 @@ const AddToPlaylistModal = ({ mediaType, tmdbId, title, onClose }) => {
                   <div
                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition ${
                       isIncluded
-                        ? 'border-accent bg-accent text-[#17122b]'
-                        : 'border-dark-outline-variant text-dark-on-surface-variant'
+                        ? 'glass-tick-active text-[#17122b]'
+                        : 'glass-tick text-dark-on-surface-variant'
                     }`}
                   >
                     {isBusy ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : isIncluded ? (
-                      <Check className="h-3.5 w-3.5" />
+                      <Loader2 className="relative z-10 h-3.5 w-3.5 animate-spin" />
                     ) : (
-                      <Plus className="h-3.5 w-3.5" />
+                      <MorphSymbol variant="plus" active={isIncluded} sizeClass="h-3.5 w-3.5" />
                     )}
                   </div>
                 </button>

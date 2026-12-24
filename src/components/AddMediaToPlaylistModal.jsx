@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Check, Loader2, Plus, Search, X } from 'lucide-react';
+import { Loader2, Search, X } from 'lucide-react';
 import api from '../utils/api';
 import { useToast } from '../context/useToast';
+import MorphSymbol from './MorphSymbol';
 
 const AddMediaToPlaylistModal = ({ playlist, onClose, onPlaylistUpdated }) => {
   const { showToast } = useToast();
@@ -168,18 +169,16 @@ const AddMediaToPlaylistModal = ({ playlist, onClose, onPlaylistUpdated }) => {
                       type="button"
                       disabled={Boolean(busyKey)}
                       onClick={() => handleToggleItem(item)}
-                      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition ${
+                      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition active:scale-90 ${
                         isAdded
-                          ? 'border-accent bg-accent text-[#17122b]'
-                          : 'border-dark-outline-variant/60 text-dark-on-surface hover:border-accent hover:text-accent'
+                          ? 'glass-tick-active text-[#17122b]'
+                          : 'glass-tick text-dark-on-surface hover:text-accent'
                       }`}
                     >
                       {isBusy ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : isAdded ? (
-                        <Check className="h-4 w-4" />
+                        <Loader2 className="relative z-10 h-4 w-4 animate-spin" />
                       ) : (
-                        <Plus className="h-4 w-4" />
+                        <MorphSymbol variant="plus" active={isAdded} sizeClass="h-4 w-4" />
                       )}
                     </button>
                   </div>

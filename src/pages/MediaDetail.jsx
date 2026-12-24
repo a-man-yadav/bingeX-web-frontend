@@ -2,8 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
-  Bookmark,
-  BookmarkCheck,
   Calendar,
   Clock,
   ExternalLink,
@@ -24,6 +22,7 @@ import AddToPlaylistModal from '../components/AddToPlaylistModal';
 import TrailerModal from '../components/TrailerModal';
 import WatchBurst from '../components/WatchBurst';
 import WatchedCheckMorph from '../components/WatchedCheckMorph';
+import MorphSymbol from '../components/MorphSymbol';
 import Card from '../components/Card';
 
 const isMovieFutureRelease = (dateStr) => {
@@ -428,29 +427,27 @@ const MediaDetailInner = ({ mediaType, id }) => {
                 type="button"
                 disabled={isWatchlistBusy}
                 onClick={handleToggleWatchlist}
-                className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold transition active:scale-95 ${
+                className={`inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-xs sm:text-sm font-semibold transition active:scale-95 ${
                   isSaved
-                    ? 'border border-accent bg-accent/20 text-accent'
-                    : 'bg-accent text-[#17122b] shadow-lg shadow-accent/25 hover:opacity-90'
+                    ? 'glass-pill-accent text-accent'
+                    : 'glass-cta text-[#17122b] hover:opacity-95'
                 }`}
               >
                 {isWatchlistBusy ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : isSaved ? (
-                  <BookmarkCheck className="h-4 w-4" />
+                  <Loader2 className="relative z-10 h-4 w-4 animate-spin" />
                 ) : (
-                  <Bookmark className="h-4 w-4" />
+                  <MorphSymbol variant="bookmark" active={isSaved} sizeClass="h-4 w-4" />
                 )}
-                {isSaved ? 'In Watchlist' : 'Add to Watchlist'}
+                <span className="relative z-10">{isSaved ? 'In Watchlist' : 'Add to Watchlist'}</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleOpenPlaylistModal}
-                className="glass-control inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold text-dark-on-surface transition hover:border-accent/60 active:scale-95"
+                className="glass-tick inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-xs sm:text-sm font-semibold text-dark-on-surface transition active:scale-95"
               >
-                <ListPlus className="h-4 w-4 text-accent" />
-                Add to Playlist
+                <ListPlus className="relative z-10 h-4 w-4 text-accent" />
+                <span className="relative z-10">Add to Playlist</span>
               </button>
 
               {mediaType === 'movie' && (
@@ -491,10 +488,10 @@ const MediaDetailInner = ({ mediaType, id }) => {
                 <button
                   type="button"
                   onClick={() => setTrailerOpen(true)}
-                  className="glass-control inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold text-dark-on-surface transition hover:border-accent/60"
+                  className="glass-tick inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-xs sm:text-sm font-semibold text-dark-on-surface transition active:scale-95"
                 >
-                  <Play className="h-4 w-4 fill-current text-accent" />
-                  Watch Trailer
+                  <Play className="relative z-10 h-4 w-4 fill-current text-accent" />
+                  <span className="relative z-10">Watch Trailer</span>
                 </button>
               )}
             </div>

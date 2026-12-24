@@ -359,6 +359,14 @@ const AuthPortal = () => {
                 </div>
               </>
             )}
+
+            <p className="mt-5 text-center text-[11px] text-white/45">
+              By continuing, you agree to our{' '}
+              <Link to="/privacy" className="text-[#9D8CFF] hover:underline">
+                Privacy Policy
+              </Link>
+              .
+            </p>
           </div>
 
           {/* RIGHT SLOT: Signup Form */}
@@ -461,6 +469,14 @@ const AuthPortal = () => {
                 </div>
               </>
             )}
+
+            <p className="mt-4 text-center text-[11px] text-white/45">
+              By signing up, you agree to our{' '}
+              <Link to="/privacy" className="text-[#9D8CFF] hover:underline">
+                Privacy Policy
+              </Link>
+              .
+            </p>
           </div>
         </div>
 

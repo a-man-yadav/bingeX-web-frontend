@@ -1,22 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import {
-  ArrowLeft,
-  Bookmark,
-  Copy,
-  Film,
-  Globe,
-  Heart,
-  Layers,
-  Loader2,
-  Lock,
-  Pencil,
-  Plus,
-  Share2,
-  ShieldAlert,
-  Trash2,
-  Tv,
-} from 'lucide-react';
+import {ArrowLeft,Copy,Film,Globe,Layers,Loader2,Lock,Pencil,Plus,Share2,ShieldAlert,Trash2,Tv} from 'lucide-react';
 import api from '../utils/api';
 import { useAuth } from '../context/useAuth';
 import { useToast } from '../context/useToast';
@@ -24,6 +8,7 @@ import Card from '../components/Card';
 import PlaylistFormModal from '../components/PlaylistFormModal';
 import AddMediaToPlaylistModal from '../components/AddMediaToPlaylistModal';
 import UserAvatar from '../components/UserAvatar';
+import MorphSymbol from '../components/MorphSymbol';
 
 const PlaylistDetailInner = ({ id }) => {
   const navigate = useNavigate();
@@ -384,18 +369,18 @@ const PlaylistDetailInner = ({ id }) => {
                 <button
                   type="button"
                   onClick={() => setAddMediaOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2 text-xs sm:text-sm font-semibold text-[#17122b] shadow-md shadow-accent/25 transition hover:opacity-90"
+                  className="glass-cta inline-flex items-center gap-2 rounded-full border px-5 py-2 text-xs sm:text-sm font-semibold text-[#17122b] transition hover:opacity-95 active:scale-95"
                 >
-                  <Plus className="h-4 w-4" />
-                  Add Titles
+                  <Plus className="relative z-10 h-4 w-4" />
+                  <span className="relative z-10">Add Titles</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setEditOpen(true)}
-                  className="glass-control inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold text-dark-on-surface hover:border-accent/60"
+                  className="glass-tick inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs sm:text-sm font-semibold text-dark-on-surface active:scale-95"
                 >
-                  <Pencil className="h-3.5 w-3.5" />
-                  Edit
+                  <Pencil className="relative z-10 h-3.5 w-3.5" />
+                  <span className="relative z-10">Edit</span>
                 </button>
               </>
             )}
@@ -405,14 +390,14 @@ const PlaylistDetailInner = ({ id }) => {
                 type="button"
                 disabled={liking}
                 onClick={handleLike}
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs sm:text-sm font-semibold transition active:scale-95 ${
                   playlist.isLiked
-                    ? 'border border-rose-400/50 bg-rose-500/15 text-rose-400'
-                    : 'glass-control text-dark-on-surface hover:border-rose-400/50'
+                    ? 'glass-pill-rose text-rose-400'
+                    : 'glass-tick text-dark-on-surface hover:border-rose-400/50'
                 }`}
               >
-                <Heart className={`h-4 w-4 ${playlist.isLiked ? 'fill-current' : ''}`} />
-                {playlist.likesCount || 0}
+                <MorphSymbol variant="heart" active={Boolean(playlist.isLiked)} sizeClass="h-4 w-4" />
+                <span className="relative z-10">{playlist.likesCount || 0}</span>
               </button>
             )}
 
@@ -421,14 +406,16 @@ const PlaylistDetailInner = ({ id }) => {
                 type="button"
                 disabled={saving}
                 onClick={handleSave}
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs sm:text-sm font-semibold transition active:scale-95 ${
                   playlist.isSaved
-                    ? 'border border-accent bg-accent/20 text-accent'
-                    : 'glass-control text-dark-on-surface hover:border-accent/60'
+                    ? 'glass-pill-accent text-accent'
+                    : 'glass-tick text-dark-on-surface'
                 }`}
               >
-                <Bookmark className={`h-4 w-4 ${playlist.isSaved ? 'fill-current' : ''}`} />
-                {playlist.isSaved ? 'Saved' : 'Save'} ({playlist.savesCount || 0})
+                <MorphSymbol variant="bookmark" active={Boolean(playlist.isSaved)} sizeClass="h-4 w-4" />
+                <span className="relative z-10">
+                  {playlist.isSaved ? 'Saved' : 'Save'} ({playlist.savesCount || 0})
+                </span>
               </button>
             )}
 
@@ -442,10 +429,10 @@ const PlaylistDetailInner = ({ id }) => {
                   }
                   setCloneOpen(true);
                 }}
-                className="glass-control inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold text-dark-on-surface hover:border-accent/60"
+                className="glass-tick inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs sm:text-sm font-semibold text-dark-on-surface active:scale-95"
               >
-                <Copy className="h-3.5 w-3.5 text-accent" />
-                Clone
+                <Copy className="relative z-10 h-3.5 w-3.5 text-accent" />
+                <span className="relative z-10">Clone</span>
               </button>
             )}
 
@@ -453,10 +440,10 @@ const PlaylistDetailInner = ({ id }) => {
               <button
                 type="button"
                 onClick={handleShare}
-                className="glass-control inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold text-dark-on-surface hover:border-accent/60"
+                className="glass-tick inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs sm:text-sm font-semibold text-dark-on-surface active:scale-95"
               >
-                <Share2 className="h-3.5 w-3.5" />
-                Share
+                <Share2 className="relative z-10 h-3.5 w-3.5" />
+                <span className="relative z-10">Share</span>
               </button>
             )}
 
@@ -464,10 +451,10 @@ const PlaylistDetailInner = ({ id }) => {
               <button
                 type="button"
                 onClick={() => setConfirmDelete(true)}
-                className="glass-control inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold text-rose-400 hover:border-rose-400/60"
+                className="glass-tick inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs sm:text-sm font-semibold text-rose-400 hover:border-rose-400/60 active:scale-95"
               >
-                <Trash2 className="h-3.5 w-3.5" />
-                Delete
+                <Trash2 className="relative z-10 h-3.5 w-3.5" />
+                <span className="relative z-10">Delete</span>
               </button>
             )}
           </div>

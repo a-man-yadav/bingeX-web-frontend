@@ -132,14 +132,14 @@ const Watchlist = () => {
       {/* Header + Segmented Movies/Series Switcher */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-accent">
+          {/* <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-accent">
             <Bookmark className="h-3.5 w-3.5" />
             Private Collection
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-dark-on-surface">
+          </div> */}
+          <h1 className="text-2xl sm:text-5xl font-bold tracking-tight text-dark-on-surface">
             Your Watchlist
           </h1>
-          <p className="text-sm text-dark-on-surface-variant">
+          <p className="text-sm sm:text-base text-dark-on-surface-variant">
             Saved movies and series kept separately for your next binge.
           </p>
         </div>

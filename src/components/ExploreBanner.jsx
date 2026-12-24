@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { useAuth } from '../context/useAuth';
 import { useToast } from '../context/useToast';
+import MorphSymbol from './MorphSymbol';
 
 const AUTO_PLAY_MS = 5500;
 
@@ -134,7 +135,7 @@ const ExploreBanner = ({ items = [], loading = false, error = '', onRetry }) => 
 
   return (
     <section aria-label="Featured titles" className="space-y-4">
-      <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-dark-on-surface">
+      <h1 className="text-2xl sm:text-5xl font-bold tracking-tight text-dark-on-surface">
         Discover
       </h1>
 
@@ -172,17 +173,17 @@ const ExploreBanner = ({ items = [], loading = false, error = '', onRetry }) => 
               type="button"
               onClick={goPrev}
               aria-label="Previous featured title"
-              className="hidden sm:inline-flex opacity-0 group-hover:opacity-100 absolute left-4 top-1/2 -translate-y-1/2 z-20 items-center justify-center w-10 h-10 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white hover:bg-black/75 transition-all"
+              className="hidden hover:cursor-pointer sm:inline-flex opacity-0 group-hover:opacity-100 absolute left-4 top-1/2 -translate-y-1/2 z-20 items-center justify-center w-10 h-10 rounded-full border text-white glass-hero-icon transition-all"
             >
-              <span className="material-symbols-outlined text-[22px]">chevron_left</span>
+              <span className="relative z-10 material-symbols-outlined text-[22px]">chevron_left</span>
             </button>
             <button
               type="button"
               onClick={goNext}
               aria-label="Next featured title"
-              className="hidden sm:inline-flex opacity-0 group-hover:opacity-100 absolute right-4 top-1/2 -translate-y-1/2 z-20 items-center justify-center w-10 h-10 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white hover:bg-black/75 transition-all"
+              className="hidden hover:cursor-pointer sm:inline-flex opacity-0 group-hover:opacity-100 absolute right-4 top-1/2 -translate-y-1/2 z-20 items-center justify-center w-10 h-10 rounded-full border text-white glass-hero-icon transition-all"
             >
-              <span className="material-symbols-outlined text-[22px]">chevron_right</span>
+              <span className="relative z-10 material-symbols-outlined text-[22px]">chevron_right</span>
             </button>
           </>
         )}
@@ -236,12 +237,12 @@ const ExploreBanner = ({ items = [], loading = false, error = '', onRetry }) => 
               <button
                 type="button"
                 onClick={() => navigate(`/${activeSlide.mediaType}/${activeSlide.id}`)}
-                className="inline-flex items-center gap-2 rounded-full bg-[#CAC1ED] text-[#423B60] px-5 py-2.5 text-sm font-semibold hover:opacity-90 active:scale-95 transition-all"
+                className="glass-cta inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold text-[#17122b] hover:opacity-95 active:scale-95 hover:cursor-pointer transition-all"
               >
-                <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
+                <span className="relative z-10 material-symbols-outlined text-[19px]" aria-hidden="true">
                   info
                 </span>
-                View Details
+                <span className="relative z-10">View Details</span>
               </button>
 
               <button
@@ -250,19 +251,13 @@ const ExploreBanner = ({ items = [], loading = false, error = '', onRetry }) => 
                 onClick={handleToggleWatchlist}
                 aria-label={isSaved ? 'Remove from Watchlist' : 'Add to Watchlist'}
                 title={isSaved ? 'In Watchlist' : 'Add to Watchlist'}
-                className={`inline-flex items-center justify-center w-11 h-11 rounded-full border backdrop-blur-md active:scale-95 transition-all ${
+                className={`inline-flex items-center justify-center w-11 h-11 rounded-full border active:scale-90 hover:cursor-pointer transition-all ${
                   isSaved
-                    ? 'bg-accent/25 border-accent text-accent'
-                    : 'bg-white/10 border-white/25 text-white hover:bg-white/20'
+                    ? 'glass-tick-active text-[#17122b]'
+                    : 'glass-hero-icon text-white'
                 }`}
               >
-                <span
-                  className="material-symbols-outlined text-[20px]"
-                  style={{ fontVariationSettings: isSaved ? "'FILL' 1" : "'FILL' 0" }}
-                  aria-hidden="true"
-                >
-                  {isSaved ? 'bookmark_added' : 'bookmark_add'}
-                </span>
+                <MorphSymbol variant="bookmark" active={isSaved} sizeClass="w-5 h-5" />
               </button>
             </div>
           </div>

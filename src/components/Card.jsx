@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import { useToast } from '../context/useToast';
 import SeriesProgressBar from './SeriesProgressBar';
+import MorphSymbol from './MorphSymbol';
 
 const Card = ({ item, showWatchlist = true, onWatchlistChange }) => {
   const {
@@ -105,19 +106,13 @@ const Card = ({ item, showWatchlist = true, onWatchlistChange }) => {
             onClick={handleWatchlistClick}
             aria-label={isSaved ? 'Remove from Watchlist' : 'Add to Watchlist'}
             title={isSaved ? 'In Watchlist' : 'Add to Watchlist'}
-            className={`absolute top-2.5 right-2.5 z-10 inline-flex items-center justify-center w-8 h-8 rounded-full border transition-all active:scale-90 ${
+            className={`absolute hover:cursor-pointer top-2.5 right-2.5 z-10 inline-flex items-center justify-center w-8 h-8 rounded-full border transition-all active:scale-90 ${
               isSaved
-                ? 'bg-[#1f1938]/90 border-accent text-accent opacity-100'
-                : 'bg-black/75 border-white/20 text-white opacity-100 sm:opacity-0 sm:group-hover:opacity-100 hover:bg-black/90 hover:border-accent/60'
+                ? 'glass-tick-active text-[#17122b] opacity-100'
+                : 'glass-hero-icon text-white opacity-100 sm:opacity-0 sm:group-hover:opacity-100'
             }`}
           >
-            <span
-              className="material-symbols-outlined text-[16px]"
-              style={{ fontSize: '16px', fontVariationSettings: isSaved ? "'FILL' 1" : "'FILL' 0" }}
-              aria-hidden="true"
-            >
-              {isSaved ? 'bookmark_added' : 'bookmark_add'}
-            </span>
+            <MorphSymbol variant="bookmark" active={isSaved} sizeClass="w-4 h-4" />
           </button>
         )}
 

@@ -21,6 +21,7 @@ const TopMovies = lazy(() => import('./pages/TopMovies'));
 const TopSeries = lazy(() => import('./pages/TopSeries'));
 const MediaDetail = lazy(() => import('./pages/MediaDetail'));
 const PersonDetail = lazy(() => import('./pages/PersonDetail'));
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 const AUTH_ROUTES = new Set(['/login', '/signup', '/verify-otp', '/forgot-password']);
@@ -104,6 +105,7 @@ const App = () => {
             <Route path="/signup" element={<AuthPortal />} />
             <Route path="/verify-otp" element={<VerifyOTP />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

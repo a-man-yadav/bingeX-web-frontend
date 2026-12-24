@@ -5,7 +5,6 @@ import {
   Compass,
   FolderHeart,
   Globe,
-  ListVideo,
   Lock,
   Plus,
   Search,
@@ -192,14 +191,14 @@ const YourLists = () => {
       {/* Header + Create CTA */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-accent">
+          {/* <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-accent">
             <ListVideo className="h-3.5 w-3.5" />
             Curated Collections
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-dark-on-surface">
+          </div> */}
+          <h1 className="text-2xl sm:text-5xl font-bold tracking-tight text-dark-on-surface">
             Playlists
           </h1>
-          <p className="text-sm text-dark-on-surface-variant">
+          <p className="text-sm sm:text-base text-dark-on-surface-variant">
             Build private collections, share public lists, and save or clone lists from the community.
           </p>
         </div>
