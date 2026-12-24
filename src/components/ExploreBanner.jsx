@@ -93,7 +93,7 @@ const ExploreBanner = ({ items = [], loading = false, error = '', onRetry }) => 
     return (
       <section className="space-y-4">
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-dark-on-surface">
-          Discover something great.
+          Discover 
         </h1>
         <div className="h-[340px] sm:h-[430px] w-full rounded-3xl bg-dark-surface-container border border-dark-outline-variant/30 animate-pulse" />
       </section>
@@ -104,7 +104,7 @@ const ExploreBanner = ({ items = [], loading = false, error = '', onRetry }) => 
     return (
       <section className="space-y-4">
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-dark-on-surface">
-          Discover something great.
+          Discover
         </h1>
         <div className="flex flex-col items-start justify-center gap-3 min-h-[260px] rounded-3xl bg-dark-surface-container border border-dark-outline-variant/40 p-6 sm:p-10">
           <p className="text-sm sm:text-base text-dark-on-surface-variant">
@@ -135,7 +135,7 @@ const ExploreBanner = ({ items = [], loading = false, error = '', onRetry }) => 
   return (
     <section aria-label="Featured titles" className="space-y-4">
       <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-dark-on-surface">
-        Discover something great.
+        Discover
       </h1>
 
       <div

@@ -5,7 +5,6 @@ import {
   Bookmark,
   BookmarkCheck,
   Calendar,
-  CheckCircle2,
   Clock,
   ExternalLink,
   Film,
@@ -24,6 +23,7 @@ import SeasonsAccordion from '../components/SeasonsAccordion';
 import AddToPlaylistModal from '../components/AddToPlaylistModal';
 import TrailerModal from '../components/TrailerModal';
 import WatchBurst from '../components/WatchBurst';
+import WatchedCheckMorph from '../components/WatchedCheckMorph';
 import Card from '../components/Card';
 
 const isMovieFutureRelease = (dateStr) => {
@@ -459,29 +459,31 @@ const MediaDetailInner = ({ mediaType, id }) => {
                   disabled={markingMovie || (!isMovieWatched && isMovieUpcoming)}
                   onClick={handleToggleMovieWatched}
                   title={!isMovieWatched && isMovieUpcoming ? 'Not released yet' : undefined}
-                  className={`relative overflow-visible inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold transition-transform duration-100 ${
+                  className={`relative overflow-visible inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-xs sm:text-sm font-semibold transition-all duration-150 ${
                     movieBurstTick > 0 ? 'animate-watch-pop' : ''
                   } ${
                     !isMovieWatched && isMovieUpcoming
-                      ? 'border border-dark-outline-variant/40 bg-dark-surface-container text-dark-on-surface-variant opacity-55 cursor-not-allowed'
+                      ? 'border-dark-outline-variant/40 bg-dark-surface-container text-dark-on-surface-variant opacity-55 cursor-not-allowed'
                       : isMovieWatched
-                        ? 'border border-emerald-400/50 bg-emerald-500/15 text-emerald-400 active:scale-[0.86]'
-                        : 'glass-control text-dark-on-surface hover:border-accent/60 active:scale-[0.86]'
+                        ? 'glass-pill-emerald text-emerald-400 active:scale-[0.86]'
+                        : 'glass-tick text-dark-on-surface active:scale-[0.86]'
                   }`}
                 >
                   <WatchBurst burstKey={movieBurstTick} />
                   {markingMovie ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="relative z-10 h-4 w-4 animate-spin" />
                   ) : !isMovieWatched && isMovieUpcoming ? (
-                    <Clock className="h-4 w-4" />
+                    <Clock className="relative z-10 h-4 w-4" />
                   ) : (
-                    <CheckCircle2 className="h-4 w-4" />
+                    <WatchedCheckMorph checked={isMovieWatched} sizeClass="h-4 w-4" />
                   )}
-                  {!isMovieWatched && isMovieUpcoming
-                    ? 'Upcoming'
-                    : isMovieWatched
-                      ? 'Watched'
-                      : 'Mark as Watched'}
+                  <span className="relative z-10">
+                    {!isMovieWatched && isMovieUpcoming
+                      ? 'Upcoming'
+                      : isMovieWatched
+                        ? 'Watched'
+                        : 'Mark as Watched'}
+                  </span>
                 </button>
               )}
 

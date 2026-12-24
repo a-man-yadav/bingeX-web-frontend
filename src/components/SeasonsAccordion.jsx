@@ -1,9 +1,10 @@
 import { useMemo, useRef, useState } from 'react';
-import { Check, ChevronDown, Clock, Loader2, Star } from 'lucide-react';
+import { ChevronDown, Clock, Loader2, Star } from 'lucide-react';
 import api from '../utils/api';
 import { useAuth } from '../context/useAuth';
 import { useToast } from '../context/useToast';
 import WatchBurst from './WatchBurst';
+import WatchedCheckMorph from './WatchedCheckMorph';
 
 const getTodayIso = () => new Intl.DateTimeFormat('en-CA').format(new Date());
 
@@ -356,29 +357,31 @@ const SeasonsAccordion = ({
                     type="button"
                     disabled={isSeasonBusy || isSeasonComplete || isSeasonUpcoming}
                     onClick={(e) => handleMarkSeason(e, sNum)}
-                    className={`relative overflow-visible inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-transform duration-100 active:scale-[0.82] ${
+                    className={`relative overflow-visible inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 active:scale-[0.82] ${
                       seasonBurstTick > 0 ? 'animate-watch-pop' : ''
                     } ${
                       isSeasonUpcoming
-                        ? 'border border-dark-outline-variant/40 bg-dark-surface-container text-dark-on-surface-variant opacity-60 cursor-not-allowed'
+                        ? 'border-dark-outline-variant/40 bg-dark-surface-container text-dark-on-surface-variant opacity-60 cursor-not-allowed'
                         : isSeasonComplete
-                          ? 'border border-accent/40 bg-accent/15 text-accent'
-                          : 'glass-control text-dark-on-surface hover:border-accent/60'
+                          ? 'glass-pill-accent text-accent'
+                          : 'glass-tick text-dark-on-surface'
                     }`}
                   >
                     <WatchBurst burstKey={seasonBurstTick} />
                     {isSeasonBusy ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      <Loader2 className="relative z-10 h-3.5 w-3.5 animate-spin" />
                     ) : isSeasonUpcoming ? (
-                      <Clock className="h-3.5 w-3.5" />
+                      <Clock className="relative z-10 h-3.5 w-3.5" />
                     ) : (
-                      <Check className="h-3.5 w-3.5" />
+                      <WatchedCheckMorph checked={isSeasonComplete} sizeClass="h-3.5 w-3.5" />
                     )}
-                    {isSeasonUpcoming
-                      ? 'Upcoming'
-                      : isSeasonComplete
-                        ? 'Season Watched'
-                        : 'Mark Season'}
+                    <span className="relative z-10">
+                      {isSeasonUpcoming
+                        ? 'Upcoming'
+                        : isSeasonComplete
+                          ? 'Season Watched'
+                          : 'Mark Season'}
+                    </span>
                   </button>
 
                   <span
@@ -460,19 +463,19 @@ const SeasonsAccordion = ({
                                   ? `Unmark S${sNum} E${ep.episodeNumber}`
                                   : `Mark S${sNum} E${ep.episodeNumber} as watched`
                             }
-                            className={`relative overflow-visible inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-transform duration-100 ${
+                            className={`relative overflow-visible inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-all duration-150 ${
                               !isWatched && !isEpReleased
                                 ? 'border-dark-outline-variant/40 bg-dark-surface-container text-dark-on-surface-variant opacity-45 cursor-not-allowed'
                                 : isWatched
-                                  ? 'border-accent bg-accent text-[#17122b] shadow-sm shadow-accent/30 active:scale-[0.78]'
-                                  : 'border-dark-outline-variant/60 bg-dark-surface-container-high text-dark-on-surface-variant hover:border-accent hover:text-accent active:scale-[0.78]'
+                                  ? 'glass-tick-active text-[#17122b] active:scale-[0.78]'
+                                  : 'glass-tick text-dark-on-surface-variant hover:text-accent active:scale-[0.78]'
                             } ${epBurstTick > 0 ? 'animate-watch-pop' : ''}`}
                           >
                             <WatchBurst burstKey={epBurstTick} />
                             {!isWatched && !isEpReleased ? (
-                              <Clock className="h-3.5 w-3.5" />
+                              <Clock className="relative z-10 h-3.5 w-3.5" />
                             ) : (
-                              <Check className="h-4 w-4" />
+                              <WatchedCheckMorph checked={isWatched} sizeClass="h-4 w-4" />
                             )}
                           </button>
                         </div>
